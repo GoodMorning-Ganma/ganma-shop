@@ -4,773 +4,300 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ganma — Online Shopping</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        /* Calm, single-hue palette — easier on mature eyes; high legibility */
-        :root {
-            --gm-brand: #3a5568;
-            --gm-brand-hover: #2d4250;
-            --gm-brand-soft: rgba(58, 85, 104, 0.1);
-            --gm-text: #1e2930;
-            --gm-text-muted: #4a5f6d;
-            --gm-border: rgba(58, 85, 104, 0.14);
-            --gm-surface: #f6f7f5;
-            --gm-card-radius: 0.875rem;
-        }
-
-        body {
-            background-color: var(--gm-surface);
-            color: var(--gm-text);
-            font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-            font-size: 1.0625rem;
-            line-height: 1.55;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .navbar-gm {
-            background: var(--gm-brand);
-            box-shadow: 0 2px 12px rgba(45, 66, 80, 0.18);
-        }
-
-        .navbar-gm .navbar-brand {
-            font-weight: 700;
-            letter-spacing: 0.01em;
-            font-size: 1.35rem;
-        }
-
-        .navbar-gm .nav-link {
-            color: rgba(255, 255, 255, 0.95) !important;
-            font-weight: 500;
-            font-size: 1.05rem;
-            padding: 0.65rem 0.85rem !important;
-            min-height: 2.75rem;
-            border-radius: 0.5rem;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .navbar-gm .nav-link:hover,
-        .navbar-gm .nav-link:focus {
-            color: #fff !important;
-            background-color: rgba(255, 255, 255, 0.14);
-        }
-
-        .navbar-gm .btn-nav-cta {
-            font-weight: 600;
-            font-size: 1.05rem;
-            padding: 0.55rem 1.25rem;
-            min-height: 2.75rem;
-            color: var(--gm-brand) !important;
-            border: none;
-        }
-
-        .navbar-gm .btn-nav-cta:hover {
-            background: #f0f2f1 !important;
-            color: var(--gm-brand-hover) !important;
-        }
-
-        .gm-welcome-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.45rem 1rem;
-            max-width: min(100%, 17rem);
-            font-size: 0.9375rem;
-            font-weight: 500;
-            line-height: 1.3;
-            color: rgba(255, 255, 255, 0.98);
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            border-radius: 999px;
-            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-        }
-
-        .gm-welcome-pill .bi {
-            font-size: 1.15rem;
-            opacity: 0.92;
-            flex-shrink: 0;
-        }
-
-        .gm-welcome-pill .gm-welcome-line {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .gm-welcome-pill .gm-welcome-name {
-            font-weight: 600;
-            letter-spacing: 0.01em;
-        }
-
-        .gm-toast-wrap {
-            position: fixed;
-            top: 5.2rem;
-            right: 1rem;
-            z-index: 1090;
-            width: min(92vw, 340px);
-            pointer-events: none;
-        }
-
-        .gm-toast {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.65rem;
-            background: #fff;
-            color: var(--gm-text);
-            border: 1px solid var(--gm-border);
-            border-radius: 0.8rem;
-            box-shadow: 0 10px 28px rgba(45, 66, 80, 0.2);
-            padding: 0.75rem 0.8rem;
-            transform: translateY(-10px);
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
-            pointer-events: auto;
-        }
-
-        .gm-toast.show {
-            transform: translateY(0);
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .gm-toast__icon {
-            color: #198754;
-            font-size: 1.05rem;
-            margin-top: 0.08rem;
-        }
-
-        .gm-toast__text {
-            font-size: 0.92rem;
-            line-height: 1.4;
-            word-break: break-word;
-            flex: 1;
-        }
-
-        .gm-toast__close {
-            border: none;
-            background: transparent;
-            color: #6c757d;
-            padding: 0;
-            width: 1.2rem;
-            height: 1.2rem;
-            line-height: 1;
-            font-size: 1rem;
-        }
-
-        /* 移动端顶栏：欢迎夹在 Logo 与汉堡菜单之间 */
-        .gm-welcome-pill--mobile {
-            max-width: min(100%, 11.5rem);
-            padding: 0.32rem 0.6rem;
-            font-size: 0.8125rem;
-            gap: 0.35rem;
-        }
-
-        .gm-welcome-pill--mobile .bi {
-            font-size: 1rem;
-        }
-
-        /* Hero carousel — controlled height, no overwhelming tall banner */
-        .hero-wrap {
-            max-width: 1200px;
-        }
-
-        .hero-carousel {
-            border-radius: var(--gm-card-radius);
-            overflow: hidden;
-            box-shadow: 0 6px 24px rgba(45, 66, 80, 0.1);
-            border: 1px solid var(--gm-border);
-        }
-
-        .hero-carousel .carousel-item img {
-            width: 100%;
-            height: clamp(160px, 38vw, 340px);
-            object-fit: cover;
-        }
-
-        @media (min-width: 992px) {
-            .hero-carousel .carousel-item img {
-                height: clamp(220px, 28vw, 360px);
-            }
-        }
-
-        .hero-carousel .carousel-control-prev,
-        .hero-carousel .carousel-control-next {
-            width: 10%;
-            opacity: 0.85;
-        }
-
-        .hero-carousel .carousel-indicators [data-bs-target] {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin: 0 5px;
-            background-color: rgba(255, 255, 255, 0.55);
-        }
-
-        .hero-carousel .carousel-indicators .active {
-            background-color: #fff;
-        }
-
-        /* Search toolbar — compact; sort uses Bootstrap dropdown (no native <select> on mobile) */
-        .toolbar-card {
-            border-radius: var(--gm-card-radius);
-            border: 1px solid var(--gm-border);
-            background: #fff;
-        }
-
-        .gm-toolbar-row {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        @media (min-width: 992px) {
-            .gm-toolbar-row {
-                flex-direction: row;
-                align-items: stretch;
-                gap: 0.75rem;
-            }
-        }
-
-        .gm-sort-dropdown .dropdown-toggle {
-            font-size: 1.0625rem;
-            font-weight: 500;
-            padding: 0.55rem 0.95rem;
-            border-color: var(--gm-border);
-            color: var(--gm-text);
-            background: #fff;
-            border-radius: 0.65rem;
-            min-height: 3rem;
-        }
-
-        @media (min-width: 992px) {
-            .gm-sort-dropdown .dropdown-toggle {
-                min-width: 11.5rem;
-            }
-        }
-
-        .gm-sort-dropdown .dropdown-toggle::after {
-            margin-left: auto;
-        }
-
-        .gm-sort-dropdown .dropdown-menu {
-            font-size: 1rem;
-            border: 1px solid var(--gm-border);
-            border-radius: 0.65rem;
-            box-shadow: 0 6px 20px rgba(45, 66, 80, 0.1);
-            padding: 0.4rem;
-            max-width: min(100vw - 2rem, 320px);
-        }
-
-        @media (max-width: 991.98px) {
-            .gm-sort-dropdown .dropdown-menu {
-                width: 100%;
-                max-width: none;
-            }
-        }
-
-        .gm-sort-dropdown .dropdown-item {
-            border-radius: 0.45rem;
-            padding: 0.55rem 0.85rem;
-            font-size: 1rem;
-            line-height: 1.45;
-            color: var(--gm-text);
-        }
-
-        .gm-sort-dropdown .dropdown-item:hover,
-        .gm-sort-dropdown .dropdown-item:focus {
-            background-color: var(--gm-brand-soft);
-            color: var(--gm-text);
-        }
-
-        .gm-sort-dropdown .dropdown-item:active {
-            background-color: var(--gm-brand);
-            color: #fff;
-        }
-
-        .gm-search-group {
-            border-radius: 0.65rem;
-            overflow: hidden;
-            box-shadow: none;
-            border: 1px solid var(--gm-border);
-            flex: 1;
-            min-width: 0;
-        }
-
-        .gm-search-group .input-group-text {
-            background: #f0f2f1;
-            border: 0;
-            color: var(--gm-text-muted);
-            padding-left: 1rem;
-            font-size: 1.1rem;
-        }
-
-        .gm-search-group .form-control {
-            border: 0;
-            background: #f0f2f1;
-            font-size: 1.0625rem;
-            padding-top: 0.65rem;
-            padding-bottom: 0.65rem;
-            min-height: 3rem;
-            color: var(--gm-text);
-        }
-
-        .gm-search-group .form-control::placeholder {
-            color: #6b7d89;
-            opacity: 1;
-        }
-
-        .gm-search-group .form-control:focus {
-            box-shadow: none;
-            background: #fff;
-        }
-
-        .gm-search-group .btn-gm-primary {
-            border-radius: 0;
-            padding-left: 1.15rem;
-            padding-right: 1.15rem;
-            min-height: 3rem;
-            font-size: 1.0625rem;
-            white-space: nowrap;
-        }
-
-        @media (max-width: 575.98px) {
-            .gm-search-group .btn-gm-primary span.gm-search-btn-text {
-                display: none;
-            }
-        }
-
-        .toolbar-card .form-control:focus {
-            border-color: transparent;
-            box-shadow: none;
-        }
-
-        .btn-gm-primary {
-            background-color: var(--gm-brand);
-            border-color: var(--gm-brand);
-            font-weight: 600;
-        }
-
-        .btn-gm-primary:hover,
-        .btn-gm-primary:focus {
-            background-color: var(--gm-brand-hover);
-            border-color: var(--gm-brand-hover);
-        }
-
-        /* Product cards — soft, stable; no strong motion */
-        .product-card {
-            border: 1px solid var(--gm-border);
-            border-radius: var(--gm-card-radius);
-            transition: box-shadow 0.2s ease, border-color 0.2s ease;
-            background: #fff;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            .product-card:hover {
-                box-shadow: 0 8px 28px rgba(45, 66, 80, 0.12) !important;
-                border-color: rgba(58, 85, 104, 0.22);
-            }
-
-            .product-card:hover .product-img-link img {
-                transform: scale(1.02);
-            }
-        }
-
-        .product-card .product-img-link {
-            display: block;
-            border-radius: calc(var(--gm-card-radius) - 1px) calc(var(--gm-card-radius) - 1px) 0 0;
-            overflow: hidden;
-            background: #eef1ef;
-        }
-
-        .product-card .product-img-link img {
-            aspect-ratio: 1;
-            width: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-
-        .product-card .price-tag {
-            color: var(--gm-brand-hover);
-            font-weight: 700;
-            font-size: clamp(1.125rem, 2.5vw, 1.25rem);
-            letter-spacing: 0.01em;
-        }
-
-        .product-card .product-title {
-            color: var(--gm-text);
-            font-weight: 600;
-            font-size: clamp(1.0625rem, 2.2vw, 1.125rem);
-            line-height: 1.4;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .btn-fav {
-            border: 2px solid var(--gm-brand);
-            color: var(--gm-brand);
-            font-weight: 600;
-            font-size: 1rem;
-            min-height: 2.875rem;
-            padding-top: 0.5rem;
-            padding-bottom: 0.5rem;
-        }
-
-        .btn-fav:hover,
-        .btn-fav:focus {
-            background-color: var(--gm-brand);
-            border-color: var(--gm-brand);
-            color: #fff;
-        }
-
-        footer.footer-gm {
-            background: var(--gm-brand-hover);
-            margin-top: 3rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        footer.footer-gm h5 {
-            font-size: 1.1rem;
-        }
-
-        footer.footer-gm a {
-            color: rgba(255, 255, 255, 0.88);
-            text-decoration: none;
-            font-size: 1rem;
-            transition: color 0.2s ease;
-        }
-
-        footer.footer-gm a:hover {
-            color: #fff;
-            text-decoration: underline;
-            text-underline-offset: 0.2em;
-        }
-
-        footer.footer-gm .text-white-50,
-        footer.footer-gm .small {
-            color: rgba(255, 255, 255, 0.82) !important;
-            font-size: 0.98rem !important;
-        }
-
-        .section-heading {
-            letter-spacing: 0.01em;
-            color: var(--gm-text);
-            font-size: clamp(1.35rem, 3vw, 1.5rem);
-        }
-
-        .gm-lead-muted {
-            color: var(--gm-text-muted);
-            font-size: 1rem;
-            line-height: 1.5;
-        }
-
-        .gm-empty-state h4 {
-            font-size: 1.25rem;
-            color: var(--gm-text);
-        }
-
-        .gm-empty-state .text-muted {
-            color: var(--gm-text-muted) !important;
-            font-size: 1rem;
-        }
-
-        @media (max-width: 575.98px) {
-            body {
-                font-size: 1.0625rem;
-            }
-
-            .navbar-gm .navbar-brand {
-                font-size: 1.25rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
 </head>
-<body>
+<body class="g-body">
+<div class="g-wallpaper" aria-hidden="true"><span></span><span></span><span></span></div>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-gm sticky-top">
-    <div class="container py-1 py-lg-0">
-        <a class="navbar-brand d-flex align-items-center gap-2 me-2 flex-shrink-0" href="/ganma/index">
-            <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10 px-2 py-1">
-                <i class="bi bi-bag-heart-fill text-white"></i>
-            </span>
-            Ganma
-        </a>
-        <div th:if="${welcomeName != null}"
-             class="flex-grow-1 min-w-0 d-flex justify-content-center align-items-center px-1 d-lg-none">
-            <span class="gm-welcome-pill gm-welcome-pill--mobile" role="status">
-                <i class="bi bi-chat-heart-fill" aria-hidden="true"></i>
-                <span class="gm-welcome-line">
-                    欢迎，<span class="gm-welcome-name" th:text="${welcomeName}">用户</span>
-                </span>
-            </span>
-        </div>
-        <button class="navbar-toggler border-0 shadow-none flex-shrink-0" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
-                aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse flex-lg-grow-1 align-items-lg-center" id="navbarNav">
-            <ul class="navbar-nav mt-3 mt-lg-0 gap-lg-1 flex-shrink-0">
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/ganma/cart">
-                        <i class="bi bi-cart3 fs-5"></i><span>Cart</span>
+<div class="h-page">
+    <header class="h-top">
+        <div class="h-wrap">
+            <div class="h-bar g-glass">
+                <a class="h-brand" href="/ganma/index" aria-label="Ganma home"><span class="h-logo">G</span>Ganma</a>
+                <span class="h-hellom h-m" th:if="${welcomeName != null}">Hello, <span th:text="${welcomeName}">Jason</span></span>
+
+                <!-- Desktop / tablet: search sits in the bar -->
+                <form class="h-search h-d" method="get" th:action="@{/ganma/index}" role="search">
+                    <input type="hidden" name="sort" th:value="${selectedSort}">
+                    <input type="hidden" name="category" th:value="${selectedCategory}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" name="keyword" th:value="${searchKeyword}" placeholder="Search products…" autocomplete="off" aria-label="Search products">
+                    <button type="submit">Search</button>
+                </form>
+
+                <span class="h-hello h-d" th:if="${welcomeName != null}"><span class="h-hname">Hello, <b th:text="${welcomeName}">Jason</b></span></span>
+
+                <nav class="h-nav h-d" aria-label="Main">
+                    <a class="h-nv" href="/ganma/favourite">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Favourites</span>
                     </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2"
-                       th:href="${isLoggedIn ? '/ganma/account' : '/auth/login'}">
-                        <i class="bi bi-person-circle fs-5"></i><span>Account</span>
+                    <a class="h-nv" href="/ganma/cart">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg><span>Cart</span>
                     </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/ganma/favourite">
-                        <i class="bi bi-heart fs-5"></i><span>Favourites</span>
+                    <a class="h-nv" th:href="${isLoggedIn ? '/ganma/account' : '/auth/login'}" href="/auth/login">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span>
                     </a>
-                </li>
-                <li class="nav-item" th:if="${isAdminUser}">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/admin/index">
-                        <i class="bi bi-speedometer2 fs-5"></i><span>管理后台</span>
+                    <a class="h-nv" th:if="${isAdminUser}" href="/admin/index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg><span>管理后台</span>
                     </a>
-                </li>
-            </ul>
-            <div th:if="${welcomeName != null}"
-                 class="d-none d-lg-flex justify-content-center align-items-center flex-lg-grow-1 px-2 py-lg-0">
-                <span class="gm-welcome-pill" role="status">
-                    <i class="bi bi-chat-heart-fill" aria-hidden="true"></i>
-                    <span class="gm-welcome-line">
-                        欢迎，<span class="gm-welcome-name" th:text="${welcomeName}">用户</span>
-                    </span>
-                </span>
-            </div>
-            <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0 pb-3 pb-lg-0 ms-lg-auto flex-shrink-0">
-                <a class="btn btn-light btn-nav-cta rounded-pill"
-                   th:href="${isLoggedIn ? '/auth/logout' : '/auth/login'}">
-                    <i th:class="${isLoggedIn ? 'bi bi-box-arrow-right' : 'bi bi-box-arrow-in-right'}"></i>
-                    <span class="ms-1" th:text="${isLoggedIn ? 'Logout' : 'Login'}">Login</span>
-                </a>
+                    <a class="h-nv out" th:href="${isLoggedIn ? '/auth/logout' : '/auth/login'}" href="/auth/login">
+                        <span th:text="${isLoggedIn ? 'Logout' : 'Login'}" style="display:inline">Login</span>
+                    </a>
+                </nav>
+
+                
             </div>
         </div>
-    </div>
-</nav>
+    </header>
 
-<main>
-    <div class="container hero-wrap px-3 px-lg-4 pt-3 pb-2">
-        <div id="bannerCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
-            <div class="carousel-indicators mb-0">
-                <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
-            </div>
-            <div class="carousel-inner">
-                <div class="carousel-item active">
-                    <img th:src="@{'/images/banner1.jpg'}" class="d-block w-100" alt="Promotion banner 1">
-                </div>
-                <div class="carousel-item">
-                    <img th:src="@{'/images/banner2.jpg'}" class="d-block w-100" alt="Promotion banner 2">
-                </div>
-                <div class="carousel-item">
-                    <img th:src="@{'/images/banner3.jpg'}" class="d-block w-100" alt="Promotion banner 3">
-                </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon rounded-circle bg-dark bg-opacity-50 p-3" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next">
-                <span class="carousel-control-next-icon rounded-circle bg-dark bg-opacity-50 p-3" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-            </button>
-        </div>
-    </div>
-
-    <div class="container px-3 px-lg-4 py-4">
-        <div class="card toolbar-card shadow-sm mb-4 mb-lg-5 p-3 p-md-4">
-            <form id="homeSearchForm" class="gm-toolbar-row" method="get" th:action="@{/ganma/index}">
-                <input type="hidden" name="sort" id="homeSortInput"
-                       th:value="${selectedSort == null ? '' : selectedSort}">
-
-                <div class="dropdown gm-sort-dropdown order-lg-0 flex-shrink-0">
-                    <button class="dropdown-toggle btn w-100 d-flex align-items-center gap-2 text-start"
-                            type="button" id="homeSortDropdown" data-bs-toggle="dropdown" data-bs-display="static"
-                            aria-expanded="false" aria-label="Sort products">
-                        <i class="bi bi-filter-left fs-5 text-secondary flex-shrink-0"></i>
-                        <span id="homeSortLabel" class="text-truncate flex-grow-1"
-                              th:text="${selectedSort == 'price_asc' ? 'Price: Low to High' : (selectedSort == 'price_desc' ? 'Price: High to Low' : (selectedSort == 'newest' ? 'Newest' : 'Sort by'))}">Sort by</span>
-                    </button>
-                    <ul class="dropdown-menu" aria-labelledby="homeSortDropdown">
-                        <li>
-                            <button type="button" class="dropdown-item" data-home-sort="" data-home-sort-label="Sort by">
-                                Default order
-                            </button>
-                        </li>
-                        <li><hr class="dropdown-divider my-1"></li>
-                        <li>
-                            <button type="button" class="dropdown-item" data-home-sort="price_asc" data-home-sort-label="Price: Low to High">
-                                Price: Low to High
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" class="dropdown-item" data-home-sort="price_desc" data-home-sort-label="Price: High to Low">
-                                Price: High to Low
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" class="dropdown-item" data-home-sort="newest" data-home-sort-label="Newest">
-                                Newest first
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="input-group gm-search-group order-lg-1 flex-lg-grow-1">
-                    <span class="input-group-text">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                    </span>
-                    <input type="search" class="form-control" name="keyword"
-                           placeholder="Search products…" th:value="${searchKeyword}" autocomplete="off"
-                           aria-label="Search products">
-                    <button class="btn btn-gm-primary d-flex align-items-center justify-content-center gap-1" type="submit">
-                        <i class="bi bi-search"></i>
-                        <span class="gm-search-btn-text">Search</span>
-                    </button>
-                </div>
+    <main class="h-wrap">
+        <!-- Phone: search + filter + cart, stays at the top while scrolling -->
+        <div class="h-tools h-m" id="tools" th:classappend="${searchKeyword != null and !#strings.isEmpty(searchKeyword)} ? 'searching'">
+            <form class="h-pill" method="get" th:action="@{/ganma/index}" role="search">
+                <input type="hidden" name="sort" th:value="${selectedSort}">
+                <input type="hidden" name="category" th:value="${selectedCategory}">
+                <button type="button" class="h-sicon" id="searchOpen" aria-label="Search products" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
+                <input type="search" id="searchInput" name="keyword" th:value="${searchKeyword}" placeholder="Search products…" autocomplete="off" aria-label="Search products" enterkeyhint="search">
+                <button type="button" class="h-sclose" id="searchClose" aria-label="Close search">&times;</button>
             </form>
+            <button type="button" class="h-fbtn" id="filterOpen" aria-haspopup="dialog" aria-label="Filter and sort"
+                    th:with="n=${(selectedCategory != null and selectedCategory != '' ? 1 : 0) + (selectedSort != null and selectedSort != '' ? 1 : 0)}">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                <span class="lbl">Filter &amp; sort</span>
+                <em th:if="${n > 0}" th:text="${n}">1</em>
+            </button>
+            <a class="h-iconbtn g-glass" href="/ganma/cart" aria-label="Cart">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg>
+            </a>
         </div>
 
-        <div class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-2 mb-3 mb-lg-4">
-            <div>
-                <h2 class="section-heading h4 mb-2 fw-bold">Products</h2>
-                <p class="gm-lead-muted mb-0">Tap a product to see details. Prices are in RM (Malaysian Ringgit).</p>
+        <!-- Banner -->
+        <section class="h-banner" id="banner" aria-label="Promotions">
+            <div class="slide on"><img th:src="@{/images/banner1.jpg}" src="/images/banner1.jpg" alt="Promotion 1"></div>
+            <div class="slide"><img th:src="@{/images/banner2.jpg}" src="/images/banner2.jpg" alt="Promotion 2"></div>
+            <div class="slide"><img th:src="@{/images/banner3.jpg}" src="/images/banner3.jpg" alt="Promotion 3"></div>
+            <div class="h-dots">
+                <button type="button" class="on" aria-label="Slide 1"></button>
+                <button type="button" aria-label="Slide 2"></button>
+                <button type="button" aria-label="Slide 3"></button>
             </div>
-        </div>
+        </section>
 
-        <div class="row" th:if="${products.isEmpty()}">
-            <div class="col-12">
-                <div class="gm-empty-state text-center py-5 px-3 rounded-4 bg-white shadow-sm border border-light">
-                    <i class="bi bi-inbox display-4 text-muted"></i>
-                    <h4 class="mt-3 fw-semibold">No products found</h4>
-                    <p class="text-muted mb-0">Try a different search word, or clear the search box.</p>
+        <!-- Title, categories, sort -->
+        <div class="h-sec">
+            <h2>Products</h2>
+            <div class="h-chips">
+                <a class="h-chip" th:classappend="${selectedCategory == null or selectedCategory == ''} ? 'on'"
+                   th:href="@{/ganma/index(keyword=${searchKeyword}, sort=${selectedSort})}">All</a>
+                <a class="h-chip" th:each="c : ${categories}"
+                   th:classappend="${c == selectedCategory} ? 'on'"
+                   th:href="@{/ganma/index(keyword=${searchKeyword}, sort=${selectedSort}, category=${c})}"
+                   th:text="${c == '1' ? '天然健康产品' : (c == '2' ? '保健品' : c)}">Category</a>
+            </div>
+            <div class="h-sortwrap">
+                <button type="button" class="h-sort" id="sortBtn" aria-haspopup="true" aria-expanded="false">
+                    <span th:text="${selectedSort == 'price_asc' ? 'Price: Low to High' : (selectedSort == 'price_desc' ? 'Price: High to Low' : 'Sort by')}">Sort by</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="h-menu" id="sortMenu" hidden>
+                    <a th:href="@{/ganma/index(keyword=${searchKeyword}, category=${selectedCategory})}" style="text-decoration:none"><button type="button" th:classappend="${selectedSort == null or selectedSort == ''} ? 'on'">Default order</button></a>
+                    <a th:href="@{/ganma/index(keyword=${searchKeyword}, category=${selectedCategory}, sort='price_asc')}" style="text-decoration:none"><button type="button" th:classappend="${selectedSort == 'price_asc'} ? 'on'">Price: Low to High</button></a>
+                    <a th:href="@{/ganma/index(keyword=${searchKeyword}, category=${selectedCategory}, sort='price_desc')}" style="text-decoration:none"><button type="button" th:classappend="${selectedSort == 'price_desc'} ? 'on'">Price: High to Low</button></a>
                 </div>
             </div>
         </div>
+        <p class="h-lead">Tap a product to see details. Prices are in RM (Malaysian Ringgit).</p>
 
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" th:if="${!products.isEmpty()}">
-            <div class="col" th:each="product : ${products}">
-                <div class="card product-card h-100 shadow-sm">
-                    <a th:href="@{/ganma/product/{id}(id=${product.id})}" class="product-img-link text-decoration-none">
-                        <img th:src="@{'/images/' + ${product.imageName}}" th:alt="${product.name}" loading="lazy">
-                    </a>
-                    <div class="card-body d-flex flex-column text-start p-3 p-md-4">
-                        <a th:href="@{/ganma/product/{id}(id=${product.id})}" class="text-decoration-none">
-                            <h3 class="product-title mb-2" th:text="${product.name}">Product</h3>
-                        </a>
-                        <p class="price-tag mb-3" th:text="'RM ' + ${#numbers.formatDecimal(product.price, 1, 2)}">RM 0.00</p>
-                        <div class="mt-auto pt-1">
-                            <button type="button" class="btn btn-outline-primary btn-fav rounded-pill px-3 w-100"
-                                    th:attr="onclick=|addToFavourite(${product.id})|">
-                                <i class="bi bi-heart me-1"></i>Add to favourites
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <!-- Products -->
+        <div class="h-empty g-glass" th:if="${products.isEmpty()}">
+            <h3>No products found</h3>
+            <p>Try a different search word, or clear the search box.</p>
         </div>
-    </div>
-</main>
 
-<div class="gm-toast-wrap" aria-live="polite" aria-atomic="true">
-    <div id="favToast" class="gm-toast" role="status">
-        <i class="bi bi-check-circle-fill gm-toast__icon" aria-hidden="true"></i>
-        <div id="favToastText" class="gm-toast__text">操作成功</div>
-        <button type="button" class="gm-toast__close" aria-label="Close" onclick="hideFavouriteToast()">&times;</button>
-    </div>
+        <div class="h-grid" th:if="${!products.isEmpty()}">
+            <article class="h-card g-glass" th:each="product : ${products}">
+                <a class="h-img" th:href="@{/ganma/product/{id}(id=${product.id})}" th:attr="aria-label=${product.name}">
+                    <img th:src="@{'/images/' + ${product.imageName}}" th:alt="${product.name}" loading="lazy">
+                </a>
+                <h3><a th:href="@{/ganma/product/{id}(id=${product.id})}" th:text="${product.name}">Product</a></h3>
+                <div class="h-price" th:text="'RM ' + ${#numbers.formatDecimal(product.price, 1, 2)}">RM 0.00</div>
+                <div class="h-row">
+                    <a class="h-btn" th:href="@{/ganma/product/{id}(id=${product.id})}"><span class="h-full">View details</span><span class="h-short">View</span></a>
+                    <button type="button" class="h-fav" th:attr="onclick=|addToFavourite(this, ${product.id})|" aria-label="Add to favourites">
+                        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                </div>
+            </article>
+        </div>
+
+        <footer>
+            <div class="h-foot g-glass">
+                <div><b>Ganma</b>Curated picks and fair prices — your everyday shop.</div>
+                <div><b>Help</b>Need help? Contact our customer service.</div>
+                <div><b>Prices</b>All prices are in RM (Malaysian Ringgit).</div>
+            </div>
+            <p class="h-copy">&copy; 2026 Ganma Shop. All rights reserved.</p>
+        </footer>
+    </main>
+
+    <!-- Phone bottom navigation -->
+    <nav class="h-tab h-m g-glass" aria-label="Main">
+        <a class="on" href="/ganma/index">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>Home
+        </a>
+        <a href="/ganma/favourite">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg>Favourites
+        </a>
+        <a href="/ganma/cart">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg>Cart
+        </a>
+        <a th:href="${isLoggedIn ? '/ganma/account' : '/auth/login'}" href="/auth/login">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span th:text="${isLoggedIn ? 'Account' : 'Login'}">Account</span>
+        </a>
+    </nav>
 </div>
 
-<footer class="footer-gm py-5 text-light">
-    <div class="container px-3 px-lg-4">
-        <div class="row g-4 text-center text-md-start">
-            <div class="col-md-4">
-                <h5 class="fw-semibold mb-3">About</h5>
-                <p class="text-white-50 mb-0">Curated picks and fair prices — your everyday shop.</p>
-            </div>
-            <div class="col-md-4">
-                <h5 class="fw-semibold mb-3">Help</h5>
-                <ul class="list-unstyled small mb-0">
-                    <li class="mb-2"><a href="#">Contact</a></li>
-                    <li class="mb-2"><a href="#">Returns</a></li>
-                    <li><a href="#">FAQs</a></li>
-                </ul>
-            </div>
-            <div class="col-md-4">
-                <h5 class="fw-semibold mb-3">Follow</h5>
-                <div class="d-flex justify-content-center justify-content-md-start gap-3 fs-5">
-                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                    <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
-                </div>
-            </div>
-        </div>
-        <hr class="border-secondary opacity-25 my-4">
-        <p class="text-center text-white-50 mb-0">&copy; 2026 Ganma Shop. All rights reserved.</p>
+<!-- Phone: filter & sort sheet -->
+<div class="h-dim h-m" id="filterDim" hidden></div>
+<form class="h-sheet h-m" id="filterSheet" method="get" th:action="@{/ganma/index}" role="dialog" aria-modal="true" aria-labelledby="filterTitle" hidden>
+    <input type="hidden" name="keyword" th:value="${searchKeyword}">
+    <div class="h-grab" aria-hidden="true"></div>
+    <h4 id="filterTitle">Filter &amp; sort</h4>
+    <h5>Category</h5>
+    <div class="h-schips">
+        <label><input type="radio" name="category" value="" th:checked="${selectedCategory == null or selectedCategory == ''}"><span>All</span></label>
+        <label th:each="c : ${categories}"><input type="radio" name="category" th:value="${c}" th:checked="${c == selectedCategory}"><span th:text="${c == '1' ? '天然健康产品' : (c == '2' ? '保健品' : c)}">Category</span></label>
     </div>
-</footer>
+    <h5>Sort by</h5>
+    <label class="h-opt"><input type="radio" name="sort" value="" th:checked="${selectedSort == null or selectedSort == ''}"><i></i>Default order</label>
+    <label class="h-opt"><input type="radio" name="sort" value="price_asc" th:checked="${selectedSort == 'price_asc'}"><i></i>Price: Low to High</label>
+    <label class="h-opt"><input type="radio" name="sort" value="price_desc" th:checked="${selectedSort == 'price_desc'}"><i></i>Price: High to Low</label>
+    <div class="h-srow">
+        <a class="h-sclear" th:href="@{/ganma/index(keyword=${searchKeyword})}">Clear</a>
+        <button type="submit" class="h-sgo">Show products</button>
+    </div>
+</form>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<button type="button" class="h-up" id="backTop" aria-label="Back to top" title="Back to top" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
+</button>
+
+<div class="h-toast" id="favToast" role="status" aria-live="polite">
+    <span id="favToastText">Done</span>
+    <button type="button" aria-label="Close" onclick="hideFavouriteToast()">&times;</button>
+</div>
+
 <script>
-    var favouriteToastTimer = null;
-
+    var toastTimer = null;
     function showFavouriteToast(message) {
         var toast = document.getElementById('favToast');
-        var text = document.getElementById('favToastText');
-        if (!toast || !text) return;
-        text.textContent = message || '操作成功';
+        document.getElementById('favToastText').textContent = message || '操作成功';
         toast.classList.add('show');
-        if (favouriteToastTimer) {
-            clearTimeout(favouriteToastTimer);
-        }
-        favouriteToastTimer = setTimeout(function () {
-            toast.classList.remove('show');
-        }, 2300);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2600);
     }
-
     function hideFavouriteToast() {
-        var toast = document.getElementById('favToast');
-        if (!toast) return;
-        toast.classList.remove('show');
-        if (favouriteToastTimer) {
-            clearTimeout(favouriteToastTimer);
-            favouriteToastTimer = null;
-        }
+        clearTimeout(toastTimer);
+        document.getElementById('favToast').classList.remove('show');
     }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.gm-sort-dropdown [data-home-sort-label]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var input = document.getElementById('homeSortInput');
-                var label = document.getElementById('homeSortLabel');
-                if (!input || !label) return;
-                input.value = this.getAttribute('data-home-sort') || '';
-                label.textContent = this.getAttribute('data-home-sort-label') || 'Sort by';
-                var form = document.getElementById('homeSearchForm');
-                if (form) form.submit();
-            });
-        });
-    });
-
-    function addToFavourite(productId) {
+    function addToFavourite(btn, productId) {
         fetch('/ganma/favourite/add/' + productId, { method: 'POST' })
             .then(function (r) { return r.text(); })
-            .then(function (message) { showFavouriteToast(message); })
+            .then(function (message) {
+                showFavouriteToast(message);
+                if (btn) btn.classList.add('on');
+            })
             .catch(function (e) { console.error(e); });
     }
-</script>
 
+    // sort dropdown
+    (function () {
+        var btn = document.getElementById('sortBtn'), menu = document.getElementById('sortMenu');
+        if (!btn) return;
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var open = menu.hidden;
+            menu.hidden = !open;
+            btn.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', function () { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.hidden = true; });
+    })();
+
+    // banner slides
+    (function () {
+        var slides = document.querySelectorAll('#banner .slide');
+        var dots = document.querySelectorAll('#banner .h-dots button');
+        var i = 0, timer;
+        function show(n) {
+            i = (n + slides.length) % slides.length;
+            slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+            dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+        }
+        function auto() { clearInterval(timer); timer = setInterval(function () { show(i + 1); }, 5000); }
+        dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); auto(); }); });
+        auto();
+    })();
+
+    // back to top
+    (function () {
+        var btn = document.getElementById('backTop');
+        if (!btn) return;
+        var shown = false;
+        function update() {
+            var want = window.scrollY > window.innerHeight * 0.8;
+            if (want === shown) return;
+            shown = want;
+            if (want) { btn.hidden = false; requestAnimationFrame(function () { btn.classList.add('show'); }); }
+            else { btn.classList.remove('show'); setTimeout(function () { if (!shown) btn.hidden = true; }, 250); }
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        btn.addEventListener('click', function () {
+            var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+        });
+        update();
+    })();
+
+    // phone: search is an icon button that stretches into the search bar
+    (function () {
+        var tools = document.getElementById('tools'), openBtn = document.getElementById('searchOpen'),
+            input = document.getElementById('searchInput'), closeBtn = document.getElementById('searchClose');
+        if (!tools || !openBtn) return;
+        function setOpen(v) {
+            tools.classList.toggle('searching', v);
+            openBtn.setAttribute('aria-expanded', String(v));
+            if (v) input.focus(); else input.blur();
+        }
+        openBtn.addEventListener('click', function () { setOpen(true); });
+        closeBtn.addEventListener('click', function () {
+            if (input.value.trim() !== '') {          // a search is active: clear it
+                input.value = '';
+                input.form.submit();
+            } else {
+                setOpen(false);
+            }
+        });
+        input.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeBtn.click(); });
+    })();
+
+    // phone filter sheet
+    (function () {
+        var open = document.getElementById('filterOpen'), sheet = document.getElementById('filterSheet'), dim = document.getElementById('filterDim');
+        if (!open || !sheet) return;
+        function show(v) {
+            sheet.hidden = !v; dim.hidden = !v;
+            document.body.classList.toggle('h-lock', v);
+            open.setAttribute('aria-expanded', String(v));
+            if (v) { var f = sheet.querySelector('input:checked'); if (f) f.focus(); } else open.focus();
+        }
+        open.addEventListener('click', function () { show(true); });
+        dim.addEventListener('click', function () { show(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) show(false); });
+    })();
+</script>
 </body>
 </html>

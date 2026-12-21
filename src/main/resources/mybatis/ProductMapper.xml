@@ -61,6 +61,9 @@
                 AND (name LIKE CONCAT('%', #{keyword}, '%')
                 OR description LIKE CONCAT('%', #{keyword}, '%'))
             </if>
+            <if test="category != null and category != ''">
+                AND category_id = #{category}
+            </if>
 
         </where>
 
