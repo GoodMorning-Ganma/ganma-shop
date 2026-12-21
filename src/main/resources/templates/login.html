@@ -1,167 +1,219 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            font-family: 'Arial', sans-serif;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-        }
-
-        .login-container {
-            display: flex;
-            flex-direction: row;
-            background: #fff;
-            border-radius: 15px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-            width: 100%;
-            max-width: 900px;
-        }
-
-        .welcome-section {
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            color: #fff;
-            padding: 50px 30px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            flex: 1;
-        }
-
-        .welcome-section h2 {
-            font-size: 2rem;
-            margin-bottom: 20px;
-        }
-
-        .welcome-section a {
-            margin-top: 10px;
-            color: #fff;
-            text-decoration: underline;
-        }
-
-        .login-section {
-            padding: 50px 30px;
-            flex: 1;
-        }
-
-        .login-section h2 {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #6a11cb;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .btn-submit {
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            color: #fff;
-            border: none;
-        }
-
-        .btn-submit:hover {
-            background: linear-gradient(135deg, #2575fc, #6a11cb);
-        }
-
-        .social-icons a {
-            margin: 0 5px;
-            color: #6a11cb;
-            font-size: 1.5rem;
-            text-decoration: none;
-        }
-
-        @media (max-width: 768px) {
-            .login-container {
-                flex-direction: column;
+    <title>Sign in · Ganma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <script>
+        /* Phone browsers count their address bar / toolbar inside "100vh", which makes
+           pages taller than the visible screen. Measure the real visible height instead.
+           On touch screens, only re-measure when the width changes (rotation), not when the
+           on-screen keyboard opens, so the form does not jump while typing. */
+        (function () {
+            var root = document.documentElement, lastW = 0;
+            function setH() {
+                var w = window.innerWidth, h = window.innerHeight;
+                var touch = window.matchMedia('(pointer: coarse)').matches;
+                if (touch && w === lastW && root.style.getPropertyValue('--app-h')) return;
+                lastW = w;
+                root.style.setProperty('--app-h', h + 'px');
+                root.style.setProperty('--app-vh', (h / 100) + 'px');
             }
-
-            .welcome-section, .login-section {
-                padding: 30px 20px;
-            }
-
-            .welcome-section h2 {
-                font-size: 1.5rem;
-            }
-        }
-    </style>
+            setH();
+            window.addEventListener('resize', setH);
+            window.addEventListener('orientationchange', function () { lastW = 0; setTimeout(setH, 200); });
+        })();
+    </script>
 </head>
-<body>
-<div class="login-container">
-    <!-- Welcome Section -->
-    <div class="welcome-section">
-        <h2>Hello, Welcome!</h2>
-        <p>Don't have an account?</p>
-        <a href="/auth/register" class="btn btn-primary">Register</a>
-    </div>
+<body class="g-body">
+<div class="g-wallpaper" aria-hidden="true"><span></span><span></span><span></span></div>
 
-    <!-- Login Section -->
-    <div class="login-section">
-        <h2>Login</h2>
-        <form action="/auth/login" method="post" class="needs-validation" novalidate>
-            <!-- Username -->
-            <div class="mb-3">
-                <label for="username" class="form-label">Username</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-person"></i></span>
-                    <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" required>
-                    <div class="invalid-feedback">Please enter your username.</div>
-                </div>
-            </div>
-            <!-- Password -->
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required>
-                    <div class="invalid-feedback">Please enter your password.</div>
-                </div>
-            </div>
-            <!-- Submit Button -->
-            <button type="submit" class="btn btn-submit w-100">Login</button>
-        </form>
+<div class="g-auth">
 
-        <!-- Additional Links -->
-        <div class="text-center mt-3">
-            <a href="#" class="text-primary d-block">Forgot Password?</a>
-            <a href="/ganma/index" class="text-secondary">Back to Home</a>
-            <p class="mt-2">Or login with:</p>
-            <div class="social-icons">
-                <a href="#"><i class="bi bi-google"></i></a>
-                <a href="#"><i class="bi bi-facebook"></i></a>
-                <a href="#"><i class="bi bi-github"></i></a>
-                <a href="#"><i class="bi bi-linkedin"></i></a>
-            </div>
+    <!-- Left brand panel (large screens only) -->
+    <aside class="g-auth-panel">
+        <a class="g-brand" th:href="@{/ganma/index}" href="/ganma/index">
+            <span class="g-brand-icon">G</span>Ganma
+        </a>
+        <div class="g-auth-panel-content">
+            <h1 class="g-auth-title">Welcome back.</h1>
+            <p class="g-auth-lead">Sign in to see your orders, favourites and shopping cart.</p>
+        <ul class="g-benefits">
+            <li>
+                <span class="g-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+                Track your orders easily
+            </li>
+            <li>
+                <span class="g-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span>
+                Save your favourite products
+            </li>
+            <li>
+                <span class="g-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                Safe and secure checkout
+            </li>
+        </ul>
         </div>
-    </div>
+        <p class="g-auth-panel-foot">Need help? Contact our customer service.</p>
+    </aside>
+
+    <!-- Right: sign-in form -->
+    <main class="g-auth-main">
+        <div class="g-auth-top">
+            <a class="g-brand" th:href="@{/ganma/index}" href="/ganma/index">
+                <span class="g-brand-icon">G</span>Ganma
+            </a>
+            <a class="g-pill" th:href="@{/ganma/index}" href="/ganma/index">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                Back to shop
+            </a>
+        </div>
+
+        <div class="g-auth-body">
+            <!-- Heading shown on tablets / phones instead of the side panel -->
+            <div class="g-auth-intro">
+                <h1>Welcome back.</h1>
+                <p>Sign in to see your orders and cart.</p>
+            </div>
+
+            <form class="g-auth-card" th:action="@{/auth/login}" action="/auth/login" method="post" novalidate id="loginForm">
+                <div class="g-auth-card-head">
+                    <h2 class="g-auth-card-title">Sign in</h2>
+                    <p class="g-auth-card-sub">Enter your username and password.</p>
+                </div>
+
+                <div class="g-alert g-alert-error" role="alert" th:if="${error}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                    <span th:text="${error == 'Invalid email or password' ? 'Wrong username or password. Please try again.' : error}">Wrong username or password.</span>
+                </div>
+
+                <div class="g-field">
+                    <label class="g-label" for="username">Username</label>
+                    <div class="g-input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                        <input class="g-input" type="text" id="username" name="username"
+                               th:value="${user?.username}"
+                               placeholder="Your username" autocomplete="username"
+                               autocapitalize="none" spellcheck="false" required
+                               aria-describedby="username-error">
+                    </div>
+                    <p class="g-field-error" id="username-error" hidden>Please enter your username.</p>
+                </div>
+
+                <div class="g-field">
+                    <div class="g-label-row">
+                        <label class="g-label" for="password">Password</label>
+                        <a class="g-auth-forgot" href="#">Forgot password?</a>
+                    </div>
+                    <div class="g-input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                        <input class="g-input" type="password" id="password" name="password"
+                               placeholder="Your password" autocomplete="current-password" required
+                               aria-describedby="password-error">
+                        <button class="g-toggle g-toggle-icon" type="button" id="togglePassword"
+                                aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password">
+                            <!-- eye: password hidden, tap to show -->
+                            <svg class="g-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <!-- eye with slash: password visible, tap to hide -->
+                            <svg class="g-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.5"/><path d="M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>
+                        </button>
+                    </div>
+                    <p class="g-field-error" id="password-error" hidden>Please enter your password.</p>
+                </div>
+
+                <button type="submit" class="g-btn g-btn-primary g-btn-block">Sign in</button>
+
+                <!-- Social sign-in -->
+                <div class="g-social">
+                    <span class="g-divider">or sign in with</span>
+                    <div class="g-social-row">
+                        <button type="button" class="g-social-btn" data-provider="Google" aria-label="Sign in with Google" title="Sign in with Google">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"/></svg>
+                            <span>Google</span>
+                        </button>
+                        <button type="button" class="g-social-btn" data-provider="Facebook" aria-label="Sign in with Facebook" title="Sign in with Facebook">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.7 15.5l.5-3.5h-3.3V9.8c0-1 .5-1.9 2-1.9h1.5v-3s-1.4-.2-2.7-.2c-2.8 0-4.6 1.7-4.6 4.7V12H7v3.5h3.1V24h3.8v-8.5h2.8Z"/></svg>
+                            <span>Facebook</span>
+                        </button>
+                        <button type="button" class="g-social-btn" data-provider="Instagram" aria-label="Sign in with Instagram" title="Sign in with Instagram">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igGrad" cx="0.3" cy="1.07" r="1.2"><stop offset="0" stop-color="#FDD073"/><stop offset="0.25" stop-color="#F99B4A"/><stop offset="0.5" stop-color="#E63E6D"/><stop offset="0.8" stop-color="#A33AB8"/><stop offset="1" stop-color="#5B51D8"/></radialGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igGrad)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.1" cy="7.9" r="1" fill="#fff"/></svg>
+                            <span>Instagram</span>
+                        </button>
+                    </div>
+                    <p class="g-social-note" id="socialNote" role="status" hidden></p>
+                </div>
+
+                <p class="g-auth-switch">New to Ganma? <a th:href="@{/auth/register}" href="/auth/register">Create an account</a></p>
+
+                <!-- Phones / tablets: larger sign-up button at the bottom of the card -->
+                <div class="g-auth-switch-m">
+                    <span class="g-divider">New to Ganma?</span>
+                    <a class="g-btn g-btn-secondary g-btn-block" th:href="@{/auth/register}" href="/auth/register">Create an account</a>
+                </div>
+            </form>
+        </div>
+    </main>
 </div>
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Bootstrap Icons -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-<!-- Form Validation -->
 <script>
-    (() => {
-        'use strict';
-        const forms = document.querySelectorAll('.needs-validation');
-        Array.from(forms).forEach(form => {
-            form.addEventListener('submit', event => {
-                if (!form.checkValidity()) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                }
-                form.classList.add('was-validated');
-            }, false);
+    (function () {
+        // Show / hide password
+        var pwd = document.getElementById('password');
+        var toggle = document.getElementById('togglePassword');
+        toggle.addEventListener('click', function () {
+            var show = pwd.type === 'password';
+            pwd.type = show ? 'text' : 'password';
+            var label = show ? 'Hide password' : 'Show password';
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+            toggle.setAttribute('aria-pressed', String(show));
+        });
+
+        // Social sign-in: not connected to Google / Facebook / Instagram yet
+        var socialNote = document.getElementById('socialNote');
+        document.querySelectorAll('.g-social-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                socialNote.textContent = btn.getAttribute('data-provider') +
+                    ' sign-in is coming soon. Please use your username and password for now.';
+                socialNote.hidden = false;
+                clearTimeout(socialNote._t);
+                socialNote._t = setTimeout(function () { socialNote.hidden = true; }, 4000);
+            });
+        });
+
+        // Simple required-field check with clear messages
+        var form = document.getElementById('loginForm');
+
+        // Clear a field's error as soon as the person starts typing again
+        ['username', 'password'].forEach(function (id) {
+            var input = document.getElementById(id);
+            input.addEventListener('input', function () {
+                if (input.value.trim() === '') return;
+                input.closest('.g-input-wrap').classList.remove('is-invalid');
+                input.setAttribute('aria-invalid', 'false');
+                document.getElementById(id + '-error').hidden = true;
+            });
+        });
+
+        form.addEventListener('submit', function (e) {
+            var firstInvalid = null;
+            ['username', 'password'].forEach(function (id) {
+                var input = document.getElementById(id);
+                var wrap = input.closest('.g-input-wrap');
+                var msg = document.getElementById(id + '-error');
+                var empty = input.value.trim() === '';
+                wrap.classList.toggle('is-invalid', empty);
+                input.setAttribute('aria-invalid', String(empty));
+                msg.hidden = !empty;
+                if (empty && !firstInvalid) firstInvalid = input;
+            });
+            if (firstInvalid) {
+                e.preventDefault();
+                firstInvalid.focus();
+            }
         });
     })();
 </script>

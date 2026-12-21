@@ -1,0 +1,877 @@
+/* ==========================================================================
+   Ganma shared styles — soft blue-violet glass theme
+   Designed for older shoppers: large type, large targets, strong contrast.
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* text */
+  --g-text: #1B1F3B;
+  --g-text-soft: #3F4561;
+  --g-text-muted: #4A5068;
+
+  /* brand (blue -> violet) */
+  --g-brand-start: #4A6BD8;
+  --g-brand-end: #7A5BD6;
+  --g-brand-gradient: linear-gradient(135deg, var(--g-brand-start) 0%, var(--g-brand-end) 100%);
+  --g-link: #4B4FC0;
+  --g-link-hover: #34379A;
+  --g-focus: #5B5FD6;
+  --g-focus-ring: rgba(91, 95, 214, 0.18);
+  --g-tint: rgba(91, 95, 214, 0.12);
+
+  /* wallpaper */
+  --g-wall: linear-gradient(135deg, #EEF2FE 0%, #EFEDFD 55%, #F4EFFC 100%);
+  --g-blob-1: #C9D8FA;
+  --g-blob-2: #D9CFF7;
+  --g-blob-3: #D2E0FA;
+
+  /* glass */
+  --g-glass: rgba(255, 255, 255, 0.62);
+  --g-glass-soft: rgba(255, 255, 255, 0.45);
+  --g-glass-border: rgba(255, 255, 255, 0.85);
+  --g-glass-shadow: 0 30px 80px rgba(30, 40, 60, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --g-blur: blur(36px) saturate(180%);
+
+  /* inputs */
+  --g-input-bg: rgba(255, 255, 255, 0.92);
+  --g-input-border: #7D839C;
+
+  /* feedback */
+  --g-error: #B42318;
+  --g-error-bg: rgba(254, 228, 226, 0.9);
+
+  /* shape & type */
+  --g-radius-sm: 12px;
+  --g-radius: 16px;
+  --g-radius-lg: 18px;
+  --g-radius-xl: 30px;
+  --g-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", "Noto Sans SC", sans-serif;
+  --g-control-h: 60px;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body.g-body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: var(--app-h, 100dvh);
+  font-family: var(--g-font);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--g-text);
+  background: var(--g-wall);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+.g-body a { color: var(--g-link); }
+.g-body a:hover { color: var(--g-link-hover); }
+
+:focus-visible {
+  outline: 3px solid var(--g-focus);
+  outline-offset: 3px;
+}
+
+.g-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ---------- Wallpaper (soft blurred colour blobs) ---------- */
+.g-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.g-wallpaper span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.85;
+}
+.g-wallpaper span:nth-child(1) { width: 48vw; height: 48vw; left: -12vw; top: -18vw; background: var(--g-blob-1); }
+.g-wallpaper span:nth-child(2) { width: 44vw; height: 44vw; right: -10vw; top: 22vh; background: var(--g-blob-2); }
+.g-wallpaper span:nth-child(3) { width: 40vw; height: 40vw; left: 18vw; bottom: -24vw; background: var(--g-blob-3); }
+
+/* ---------- Glass surfaces ---------- */
+.g-glass {
+  background: var(--g-glass);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 1px solid var(--g-glass-border);
+  box-shadow: var(--g-glass-shadow);
+}
+
+/* ---------- Brand ---------- */
+.g-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--g-text);
+  text-decoration: none;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.g-body .g-brand, .g-body .g-brand:hover { color: var(--g-text); }
+.g-brand-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--g-brand-gradient);
+  color: #FFFFFF;
+  font-size: 23px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(88, 80, 200, 0.25);
+}
+
+/* ---------- Pill link (e.g. "Back to shop") ---------- */
+.g-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--g-radius);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--g-glass-border);
+  color: var(--g-text) !important;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.g-pill:hover { background: rgba(255, 255, 255, 0.85); }
+.g-pill svg { width: 18px; height: 18px; }
+
+/* ---------- Form fields ---------- */
+.g-field { display: flex; flex-direction: column; gap: 8px; }
+
+.g-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.g-label { font-size: 18px; font-weight: 600; }
+
+.g-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--g-control-h);
+  padding: 0 8px 0 16px;
+  border-radius: var(--g-radius);
+  background: var(--g-input-bg);
+  border: 2px solid var(--g-input-border);
+  transition: border-color .15s, box-shadow .15s;
+}
+.g-input-wrap:focus-within {
+  border-color: var(--g-focus);
+  box-shadow: 0 0 0 4px var(--g-focus-ring);
+}
+.g-input-wrap.is-invalid { border-color: var(--g-error); }
+.g-input-wrap > svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--g-text-muted); }
+
+.g-input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--g-control-h) - 4px);
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 20px;
+  color: var(--g-text);
+}
+.g-input::placeholder { color: #6B7089; }
+
+.g-field-error {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--g-error);
+}
+
+.g-toggle {
+  min-height: 46px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-tint);
+  color: var(--g-link);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.g-toggle:hover { background: rgba(91, 95, 214, 0.2); }
+
+/* eye icon version: square tap target, icon switches with aria-pressed */
+.g-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: calc(var(--g-control-h) - 14px);
+  height: calc(var(--g-control-h) - 14px);
+  min-height: 0 !important;
+  flex-shrink: 0;
+}
+.g-toggle-icon svg { width: 58%; height: 58%; max-width: 30px; max-height: 30px; }
+.g-toggle-icon .g-eye-closed { display: none; }
+.g-toggle-icon[aria-pressed="true"] .g-eye-open { display: none; }
+.g-toggle-icon[aria-pressed="true"] .g-eye-closed { display: block; }
+
+/* ---------- Buttons ---------- */
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--g-control-h);
+  padding: 0 24px;
+  border-radius: var(--g-radius-lg);
+  font: inherit;
+  font-size: 21px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .15s, filter .15s;
+}
+.g-btn:active { transform: translateY(1px); }
+
+.g-btn-primary {
+  border: none;
+  color: #FFFFFF !important;
+  background: var(--g-brand-gradient);
+  box-shadow: 0 12px 28px rgba(88, 80, 200, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.g-btn-primary:hover { filter: brightness(1.05); box-shadow: 0 14px 32px rgba(88, 80, 200, 0.3); }
+
+.g-btn-block { width: 100%; }
+
+.g-btn-secondary {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(88, 80, 200, 0.3);
+  color: var(--g-link) !important;
+}
+.g-btn-secondary:hover { background: #FFFFFF; border-color: rgba(88, 80, 200, 0.5); }
+
+.g-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 17px;
+  color: var(--g-text-muted);
+}
+.g-divider::before, .g-divider::after { content: ""; flex: 1; height: 1px; background: rgba(75, 79, 192, 0.18); }
+
+/* ---------- Alerts ---------- */
+.g-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--g-radius);
+  font-size: 17px;
+  font-weight: 500;
+}
+.g-alert svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; }
+.g-alert-error { background: var(--g-error-bg); color: var(--g-error); border: 1px solid rgba(180, 35, 24, 0.25); }
+
+/* ==========================================================================
+   Auth pages (login / register): split layout on large screens,
+   single glass card on tablets and phones.
+   ========================================================================== */
+/* Fluid scale: everything grows smoothly from ~1280px up to ~2560px wide,
+   so large monitors feel filled instead of empty. */
+.g-auth {
+  /* one scale unit that follows the smaller of width and height, so the page always fits one screen */
+  --u: min(1vw, calc(1.8 * var(--app-vh, 1vh)));
+  --a-pad: clamp(16px, calc(1.5 * var(--u)), 40px);
+  --a-top-h: clamp(48px, calc(3 * var(--u)), 60px);
+  min-height: 100vh;
+  min-height: var(--app-h, 100dvh);
+  max-width: 2200px;
+  margin: 0 auto;
+  padding: var(--a-pad);
+  display: flex;
+  gap: var(--a-pad);
+}
+
+/* left brand panel: one size on sign-in and register, so switching pages doesn't jump */
+.g-auth-panel {
+  width: clamp(380px, 33%, 760px);
+  flex-shrink: 0;
+  padding: clamp(36px, calc(3.2 * var(--u)), 80px);
+  border-radius: var(--g-radius-xl);
+  background: var(--g-glass-soft);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+}
+.g-auth-panel .g-brand { min-height: var(--a-top-h); font-size: clamp(24px, calc(1.4 * var(--u)), 32px); }
+.g-auth-panel .g-brand-icon { width: clamp(46px, calc(2.6 * var(--u)), 60px); height: clamp(46px, calc(2.6 * var(--u)), 60px); font-size: clamp(23px, calc(1.3 * var(--u)), 30px); border-radius: clamp(14px, calc(0.8 * var(--u)), 18px); }
+
+/* the headline block sits on the same centre line as the form on the right */
+.g-auth-panel-content {
+  margin: auto 0;
+  padding: clamp(24px, calc(2 * var(--u)), 48px) 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, calc(1.2 * var(--u)), 28px);
+}
+.g-auth-title {
+  margin: 0;
+  max-width: 12em;
+  font-size: clamp(38px, calc(3.1 * var(--u)), 68px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.g-auth-lead { margin: 0; max-width: 22em; font-size: clamp(20px, calc(1.3 * var(--u)), 28px); line-height: 1.55; color: var(--g-text-soft); }
+
+.g-benefits {
+  margin: clamp(12px, calc(1.2 * var(--u)), 28px) 0 0;
+  max-width: 34em;
+  padding: 6px clamp(16px, calc(1.1 * var(--u)), 26px);
+  list-style: none;
+  border-radius: clamp(20px, calc(1.3 * var(--u)), 28px);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--g-glass-border);
+  font-size: clamp(18px, calc(1.05 * var(--u)), 23px);
+}
+.g-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 3.3em;
+  font-weight: 500;
+}
+.g-benefits li + li { border-top: 1px solid rgba(75, 79, 192, 0.12); }
+
+.g-auth-panel-foot {
+  min-height: var(--a-top-h);
+  display: flex;
+  align-items: flex-end;
+  font-size: clamp(15px, calc(0.85 * var(--u)), 18px);
+  color: var(--g-text-muted);
+}
+.g-benefit-icon {
+  width: 2em;
+  height: 2em;
+  border-radius: 0.6em;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(74, 107, 216, 0.16) 0%, rgba(122, 91, 214, 0.16) 100%);
+  color: var(--g-link);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.g-benefit-icon svg { width: 1.05em; height: 1.05em; }
+
+/* right side: top bar, form, and an equal-height spacer below,
+   so the form is truly centred and lines up with the headline block */
+.g-auth-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(0px, calc(1.7 * var(--u)), 40px);
+}
+.g-auth-main::after { content: ""; display: block; height: calc(var(--a-top-h) + clamp(0px, calc(1.7 * var(--u)), 40px)); flex-shrink: 0; }
+.g-auth-top { display: flex; justify-content: flex-end; align-items: center; gap: 12px; min-height: var(--a-top-h); padding-right: clamp(0px, calc(1.7 * var(--u)), 40px); }
+.g-auth-top .g-brand { display: none; }
+
+.g-auth-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: clamp(440px, calc(27 * var(--u)), 640px);
+  margin: 0 auto;
+  padding: 32px 0;
+  gap: 22px;
+}
+.g-auth-intro { display: none; }
+.g-auth-switch-m { display: none; }
+
+.g-auth-card { display: flex; flex-direction: column; gap: clamp(22px, calc(1.4 * var(--u)), 32px); }
+.g-auth-card-head { display: flex; flex-direction: column; gap: 8px; }
+.g-auth-card-title { margin: 0; font-size: clamp(38px, calc(2.6 * var(--u)), 58px); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
+.g-auth-card-sub { margin: 0; font-size: clamp(18px, calc(1.05 * var(--u)), 23px); color: var(--g-text-muted); }
+
+.g-auth-forgot { font-size: 17px; font-weight: 500; text-decoration: none; }
+.g-auth-switch { margin: 0; text-align: center; font-size: 18px; color: var(--g-text-muted); }
+.g-auth-switch a { font-weight: 600; text-decoration: none; }
+
+/* larger controls on desktop, scaling with width */
+@media (min-width: 992px) {
+  .g-auth { --g-control-h: clamp(60px, calc(3.5 * var(--u)), 76px); }
+  .g-auth .g-label { font-size: clamp(18px, calc(1 * var(--u)), 22px); }
+  .g-auth .g-input { font-size: clamp(19px, calc(1.1 * var(--u)), 24px); }
+  .g-auth .g-input-wrap > svg { width: clamp(22px, calc(1.2 * var(--u)), 26px); height: clamp(22px, calc(1.2 * var(--u)), 26px); }
+  .g-auth .g-btn { font-size: clamp(20px, calc(1.15 * var(--u)), 25px); }
+  .g-auth .g-toggle { min-height: calc(var(--g-control-h) - 14px); font-size: clamp(17px, calc(0.95 * var(--u)), 20px); }
+  .g-auth .g-auth-forgot, .g-auth .g-auth-switch, .g-auth .g-pill { font-size: clamp(17px, calc(0.95 * var(--u)), 21px); }
+  .g-auth .g-pill { min-height: var(--a-top-h); }
+  .g-auth .g-alert { font-size: clamp(17px, calc(0.95 * var(--u)), 20px); }
+}
+
+/* Short desktop screens (small laptops, browser toolbars): tighten spacing so
+   the page still fits on one screen without scrolling */
+@media (min-width: 992px) and (max-height: 760px) {
+  .g-auth-panel { padding-top: 28px; padding-bottom: 28px; }
+  .g-auth-panel-content { padding: 12px 0; gap: 12px; }
+  .g-auth-title { font-size: 44px; }
+  .g-auth-lead { font-size: 18px; line-height: 1.45; }
+  .g-benefits { margin-top: 4px; font-size: 17px; }
+  .g-benefits li { min-height: 2.9em; }
+  .g-auth-panel-foot { display: none; }
+  .g-auth-body { padding: 12px 0; }
+  .g-auth-card { gap: 18px; }
+  .g-auth-card-title { font-size: 34px; }
+  .g-auth { --g-control-h: 56px; }
+}
+
+/* Tablet & phone: hide side panel; the glass card fills the rest of the screen
+   so there is no empty area and no scrolling. Sizes follow screen height. */
+@media (max-width: 991.98px) {
+  .g-auth {
+    --m: var(--app-vh, 1svh);
+    min-height: 100vh;
+    min-height: var(--app-h, 100dvh);
+    padding: clamp(14px, calc(2.2 * var(--m)), 32px) 16px clamp(16px, calc(2.6 * var(--m)), 40px);
+    --g-control-h: clamp(52px, calc(11 * var(--m) - 20px), 84px);
+  }
+  .g-auth-panel { display: none; }
+  .g-auth-main { padding-top: 0; }
+  .g-auth-main::after { display: none; }
+  .g-auth-top { justify-content: space-between; padding: 0 4px; }
+  .g-auth-top .g-brand { display: inline-flex; font-size: 22px; }
+  .g-auth-top .g-brand-icon { width: 42px; height: 42px; font-size: 21px; border-radius: 12px; }
+  .g-auth-body {
+    justify-content: flex-start;
+    max-width: 560px;
+    padding: clamp(14px, calc(3 * var(--m)), 40px) 0 0;
+    gap: clamp(14px, calc(2.4 * var(--m)), 32px);
+  }
+  .g-auth-intro { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
+  .g-auth-intro h1 { margin: 0; font-size: clamp(32px, calc(5 * var(--m)), 52px); line-height: 1.08; font-weight: 700; letter-spacing: -1px; }
+  .g-auth-intro p { margin: 0; font-size: clamp(17px, calc(2.2 * var(--m)), 22px); color: var(--g-text-soft); }
+  .g-auth-card {
+    flex: 1;
+    padding: clamp(20px, calc(3.6 * var(--m)), 44px) 20px;
+    border-radius: var(--g-radius-xl);
+    background: var(--g-glass);
+    -webkit-backdrop-filter: var(--g-blur);
+    backdrop-filter: var(--g-blur);
+    border: 1px solid var(--g-glass-border);
+    box-shadow: 0 20px 50px rgba(30, 40, 60, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    gap: clamp(12px, calc(6 * var(--m) - 22px), 34px);
+  }
+  .g-auth-card-head { display: none; }
+  .g-auth .g-label { font-size: clamp(17px, calc(2.3 * var(--m)), 22px); }
+  .g-auth .g-input { font-size: clamp(18px, calc(2.6 * var(--m)), 24px); }
+  .g-auth .g-btn { font-size: clamp(19px, calc(2.6 * var(--m)), 25px); }
+  .g-auth .g-toggle { min-height: calc(var(--g-control-h) - 14px); }
+  .g-auth .g-field { gap: clamp(6px, calc(1.1 * var(--m)), 12px); }
+  /* sign-up button sits at the bottom of the card */
+  .g-auth-switch { display: none; }
+  .g-auth-switch-m { display: flex; flex-direction: column; gap: clamp(12px, calc(2 * var(--m)), 22px); margin-top: auto; }
+  .g-auth-switch-m .g-divider { font-size: clamp(16px, calc(2.1 * var(--m)), 20px); }
+}
+
+@media (max-width: 400px) {
+  .g-auth-card { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ---------- Social sign-in buttons ---------- */
+.g-social { display: flex; flex-direction: column; gap: 14px; }
+.g-social-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.g-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 0 10px;
+  border-radius: var(--g-radius);
+  border: 1.5px solid rgba(88, 80, 200, 0.22);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--g-text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.g-social-btn:hover { background: #FFFFFF; border-color: rgba(88, 80, 200, 0.45); }
+.g-social-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+/* logo only; the button's aria-label still says "Sign in with Google" etc. */
+.g-social-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.g-social-btn svg { width: 26px !important; height: 26px !important; }
+.g-social { position: relative; }
+/* floating message so it never makes the page taller */
+.g-social-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(75, 79, 192, 0.25);
+  box-shadow: 0 12px 30px rgba(30, 40, 60, 0.16);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--g-text);
+  text-align: center;
+}
+.g-social-note[hidden] { display: none; }
+@media (min-width: 992px) {
+  .g-auth .g-social-btn { min-height: calc(var(--g-control-h) - 6px); font-size: clamp(16px, calc(0.95 * var(--u)), 20px); }
+}
+@media (max-width: 991.98px) {
+  .g-auth .g-social { gap: clamp(8px, calc(1.4 * var(--m)), 14px); }
+  .g-auth .g-social-row { gap: 8px; }
+  .g-auth .g-social-btn { min-height: clamp(46px, calc(5.6 * var(--m)), 56px); font-size: 15px; gap: 6px; padding: 0 4px; }
+  .g-auth .g-social-btn svg { width: 20px; height: 20px; }
+  /* sign-in page on shorter phones / tablets: "Create an account" becomes a text link */
+  .g-auth:not(.g-auth--register) .g-auth-switch { display: block; margin-top: auto; font-size: 17px; }
+  .g-auth:not(.g-auth--register) .g-auth-switch-m { display: none; }
+}
+/* phones: icon on top, full name underneath, so "Facebook" / "Instagram" are never cut */
+@media (max-width: 599.98px) {
+  .g-auth .g-social-btn {
+    flex-direction: column;
+    gap: 3px;
+    min-height: clamp(52px, calc(7 * var(--m)), 64px);
+    padding: 4px 2px;
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .g-auth .g-social-btn svg { width: 22px; height: 22px; }
+}
+@media (max-width: 599.98px) and (max-height: 660px) {
+  .g-auth:not(.g-auth--register) .g-auth-intro p { display: none; }
+}
+@media (max-width: 991.98px) and (min-height: 1100px) {
+  .g-auth:not(.g-auth--register) .g-auth-switch { display: none; }
+  .g-auth:not(.g-auth--register) .g-auth-switch-m { display: flex; }
+}
+/* short desktop screens: keep sign-in + social buttons on one screen */
+@media (min-width: 992px) and (max-height: 860px) {
+  .g-auth:not(.g-auth--register) .g-auth-body { padding: 12px 0; }
+  .g-auth:not(.g-auth--register) .g-auth-card { gap: 16px; }
+  .g-auth .g-social { gap: 10px; }
+  .g-auth .g-social-btn { min-height: 50px; }
+}
+@media (min-width: 992px) and (max-height: 760px) {
+  .g-auth:not(.g-auth--register) .g-auth-card { gap: 14px; }
+  .g-auth:not(.g-auth--register) { --g-control-h: 52px; }
+  .g-auth .g-social { gap: 10px; }
+  .g-auth .g-social-btn { min-height: 48px; }
+}
+@media (min-width: 992px) and (max-height: 680px) {
+  .g-auth:not(.g-auth--register) .g-auth-card { gap: 10px; }
+  .g-auth:not(.g-auth--register) .g-auth-card-title { font-size: 30px; }
+  .g-auth:not(.g-auth--register) .g-auth-body { padding: 2px 0; }
+  .g-auth .g-social { gap: 8px; }
+  .g-auth .g-social-btn { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  .g-auth .g-social-row { gap: 6px; }
+}
+
+/* ==========================================================================
+   Register page (extends the auth layout)
+   ========================================================================== */
+.g-sec {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--g-link);
+}
+.g-sec::after { content: ""; flex: 1; height: 1px; background: rgba(75, 79, 192, 0.18); }
+
+.g-reg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.g-reg-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.g-auth--register .g-auth-main::after { display: none; }
+.g-auth--register .g-auth-body { max-width: min(100%, clamp(600px, 52vw, 1040px)); padding: 12px 0 20px; }
+.g-auth--register .g-auth-card { gap: clamp(12px, calc(1.05 * var(--u)), 22px); }
+.g-auth--register .g-auth-card-title { font-size: clamp(32px, calc(2.4 * var(--u)), 52px); }
+.g-auth--register .g-field { gap: 6px; }
+.g-reg-mtitle { display: none; }
+.g-reg-back-icon { display: none; }
+
+/* address box: two lines, location button on the right */
+.g-input-wrap.g-addr-wrap { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+.g-input-wrap.g-addr-wrap > svg { margin-top: 4px; }
+textarea.g-input {
+  height: auto;
+  min-height: 2.9em;
+  padding: 2px 0;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+.g-loc-btn {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-tint);
+  color: var(--g-link);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.g-loc-btn:hover { background: rgba(91, 95, 214, 0.2); }
+.g-loc-btn svg { width: 20px; height: 20px; }
+.g-loc-btn[hidden] { display: none; }
+.g-loc-btn.is-busy { opacity: 0.6; cursor: progress; }
+
+/* address suggestions */
+.g-addr-field { position: relative; }
+.g-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid rgba(75, 79, 192, 0.2);
+  box-shadow: 0 18px 40px rgba(30, 40, 60, 0.18);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.g-suggest li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.g-suggest li + li { border-top: 1px solid rgba(75, 79, 192, 0.1); }
+.g-suggest li[aria-selected="true"], .g-suggest li:hover { background: rgba(91, 95, 214, 0.1); }
+.g-suggest li svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--g-link); }
+.g-suggest .main { display: block; font-size: 18px; font-weight: 600; color: var(--g-text); }
+.g-suggest .sub { display: block; font-size: 15px; color: var(--g-text-muted); margin-top: 1px; }
+.g-suggest .g-suggest-note { min-height: 0; padding: 10px 12px; font-size: 16px; color: var(--g-text-muted); cursor: default; }
+.g-suggest .g-suggest-note:hover { background: none; }
+.g-suggest .g-suggest-credit { min-height: 0; padding: 6px 12px 2px; font-size: 13px; color: var(--g-text-muted); cursor: default; justify-content: flex-end; }
+.g-suggest .g-suggest-credit:hover { background: none; }
+
+/* optional house / unit number prompt (floats under the address box) */
+.g-unit-ask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid rgba(75, 79, 192, 0.25);
+  box-shadow: 0 18px 40px rgba(30, 40, 60, 0.18);
+}
+.g-unit-ask[hidden] { display: none; }
+.g-unit-ask-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--g-text); }
+.g-unit-ask-title span { font-weight: 500; color: var(--g-text-muted); }
+.g-unit-ask-sub { margin: -4px 0 0; font-size: 16px; line-height: 1.4; color: var(--g-text-soft); }
+.g-unit-ask-row { display: flex; gap: 10px; }
+.g-unit-ask-row .g-input-wrap { flex: 1; min-width: 0; min-height: 54px; padding: 0 14px; }
+.g-unit-ask-row .g-input { width: 100%; min-width: 0; }
+.g-unit-ask-row .g-input { height: 50px; font-size: 19px; padding: 0; }
+.g-unit-ask-row .g-btn { flex-shrink: 0; min-height: 54px; padding: 0 22px; font-size: 19px; }
+.g-unit-skip {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--g-link);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.g-unit-skip:hover { color: var(--g-link-hover); text-decoration: underline; }
+/* on phones the register field styles must not reach into the prompt */
+@media (max-width: 991.98px) {
+  .g-auth--register .g-unit-ask .g-input-wrap { padding: 0 14px; }
+  .g-auth--register .g-unit-ask .g-input { height: 50px; font-size: 19px; }
+}
+
+/* desktop: the section heading already says "Delivery address" */
+@media (min-width: 992px) {
+  .g-addr-field > .g-label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+
+/* desktop widths where three columns get too narrow */
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  .g-reg-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-reg-grid-3 > .g-span-sm { grid-column: 1 / -1; }
+  .g-loc-btn .g-loc-text { display: none; }
+}
+
+/* short desktop screens */
+@media (min-width: 992px) and (max-height: 760px) {
+  .g-auth--register .g-auth-card { gap: 11px; }
+  .g-auth--register .g-auth-card-title { font-size: 30px; }
+  .g-auth--register { --g-control-h: 52px; }
+  .g-auth--register .g-label { font-size: 17px; }
+  .g-auth--register .g-input { font-size: 18px; }
+  .g-sec { font-size: 14px; }
+}
+
+/* very short or narrower desktop screens: drop the section headings to save height */
+@media (min-width: 992px) and (max-height: 700px), (min-width: 992px) and (max-width: 1279.98px) {
+  .g-auth--register .g-sec { display: none; }
+  .g-auth--register .g-addr-field > .g-label {
+    position: static; width: auto; height: auto; margin: 0;
+    overflow: visible; clip: auto; white-space: normal;
+  }
+}
+
+/* Phones & tablets: label sits inside the box so all six fields fit one screen */
+@media (max-width: 991.98px) {
+  .g-auth--register { --g-control-h: clamp(52px, calc(9.6 * var(--m) - 10px), 72px); }
+  .g-auth--register .g-auth-top { gap: 12px; justify-content: flex-start; }
+  .g-auth--register .g-auth-top .g-pill { order: -1; width: 46px; min-height: 46px; padding: 0; justify-content: center; }
+  .g-auth--register .g-pill .g-pill-text { display: none; }
+  .g-auth--register .g-pill svg { width: 22px; height: 22px; }
+  .g-auth--register .g-auth-top .g-brand { margin-left: auto; }
+  .g-auth--register .g-brand .g-brand-name { display: none; }
+  .g-reg-mtitle { display: block; margin: 0; font-size: clamp(24px, calc(3.6 * var(--m)), 32px); font-weight: 700; letter-spacing: -0.02em; }
+  .g-auth--register .g-auth-intro { display: none; }
+  .g-auth--register .g-auth-body { padding-top: clamp(10px, calc(1.8 * var(--m)), 24px); max-width: 560px; }
+  .g-auth--register .g-auth-card {
+    padding: clamp(12px, calc(2 * var(--m)), 24px) 14px clamp(12px, calc(2 * var(--m)), 22px);
+    gap: clamp(6px, calc(2.2 * var(--m) - 7px), 14px);
+  }
+  .g-auth--register .g-sec { display: none; }
+  .g-reg-grid, .g-reg-grid-3 { grid-template-columns: 1fr; gap: inherit; display: contents; }
+
+  .g-auth--register .g-field { position: relative; gap: 0; }
+  .g-auth--register .g-label {
+    position: absolute;
+    left: 16px;
+    top: clamp(5px, calc(0.9 * var(--m)), 9px);
+    z-index: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--g-text-soft);
+    pointer-events: none;
+  }
+  .g-auth--register .g-input-wrap {
+    padding: calc(14px + clamp(5px, calc(0.9 * var(--m)), 9px)) 14px 2px 16px;
+    align-items: center;
+  }
+  .g-auth--register .g-input-wrap:has(button) { padding-right: 60px; }
+  /* errors replace the label inside the box, so the page height never changes */
+  .g-auth--register .g-field-error {
+    position: absolute;
+    left: 16px;
+    right: 60px;
+    top: clamp(5px, calc(0.9 * var(--m)), 9px);
+    z-index: 2;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .g-auth--register .g-field:has(.g-field-error:not([hidden])) > .g-label { visibility: hidden; }
+  .g-auth--register .g-input-wrap > svg { display: none; }
+  .g-auth--register .g-input { height: calc(var(--g-control-h) - 24px - clamp(5px, calc(0.9 * var(--m)), 9px)); font-size: 18px; padding: 0; }
+  .g-auth--register .g-input-wrap.g-addr-wrap { padding-bottom: 6px; }
+  .g-auth--register textarea.g-input { height: auto; min-height: 2.8em; font-size: 17px; line-height: 1.38; }
+  /* empty address box: same height and centred placeholder as the other fields */
+  .g-auth--register .g-input-wrap.g-addr-wrap:has(textarea:placeholder-shown) { padding-bottom: 2px; }
+  .g-auth--register textarea.g-input:placeholder-shown {
+    min-height: 0;
+    height: calc(var(--g-control-h) - 24px - clamp(5px, calc(0.9 * var(--m)), 9px));
+    line-height: calc(var(--g-control-h) - 24px - clamp(5px, calc(0.9 * var(--m)), 9px));
+    font-size: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .g-auth--register .g-toggle,
+  .g-auth--register .g-loc-btn {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    min-height: 0 !important;
+    padding: 0;
+    justify-content: center;
+  }
+  .g-auth--register .g-loc-btn .g-loc-text { display: none; }
+  .g-auth--register .g-loc-btn svg { width: 24px; height: 24px; }
+  .g-auth--register .g-auth-switch { display: block; margin-top: auto; font-size: 17px; }
+  .g-auth--register .g-auth-switch-m { display: none; }
+  .g-auth--register .g-btn { font-size: 20px; }
+}
+/* taller phones / tablets: a full sign-in button fills the space at the bottom */
+@media (max-width: 991.98px) and (min-height: 820px) {
+  .g-auth--register .g-auth-switch { display: none; }
+  .g-auth--register .g-auth-switch-m { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+  .g-auth--register .g-auth-switch-m .g-btn { min-height: calc(var(--g-control-h) - 4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-btn, .g-input-wrap { transition: none; }
+}

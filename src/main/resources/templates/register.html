@@ -1,174 +1,433 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            color: #ffffff;
-            font-family: 'Arial', sans-serif;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-        }
-
-        .form-container {
-            background-color: #ffffff;
-            border-radius: 15px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-            width: 100%;
-            max-width: 1200px;
-            display: flex;
-            flex-direction: row;
-        }
-
-        .welcome-section {
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            color: #fff;
-            padding: 50px 30px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            flex: 1;
-        }
-
-        .welcome-section h2 {
-            font-size: 2rem;
-            margin-bottom: 20px;
-        }
-
-        .welcome-section a {
-            margin-top: 10px;
-            color: #fff;
-            text-decoration: underline;
-        }
-
-        .form-section {
-            padding: 50px 30px;
-            flex: 2;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .form-section h2 {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #6a11cb;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .btn-submit {
-            background: linear-gradient(135deg, #6a11cb, #2575fc);
-            color: #fff;
-            border: none;
-        }
-
-        .btn-submit:hover {
-            background: linear-gradient(135deg, #2575fc, #6a11cb);
-        }
-
-        .form-label {
-            font-weight: bold;
-            color: #6a11cb;
-        }
-
-        @media (max-width: 992px) {
-            .form-container {
-                flex-direction: column;
+    <title>Create account · Ganma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <script>
+        /* Size the page from the real visible screen height (phone browsers count their
+           toolbars inside "100vh"). On touch screens only re-measure when the width changes,
+           so the form does not jump when the keyboard opens. */
+        (function () {
+            var root = document.documentElement, lastW = 0;
+            function setH() {
+                var w = window.innerWidth, h = window.innerHeight;
+                var touch = window.matchMedia('(pointer: coarse)').matches;
+                if (touch && w === lastW && root.style.getPropertyValue('--app-h')) return;
+                lastW = w;
+                root.style.setProperty('--app-h', h + 'px');
+                root.style.setProperty('--app-vh', (h / 100) + 'px');
             }
-
-            .welcome-section, .form-section {
-                padding: 30px 20px;
-            }
-
-            .welcome-section h2 {
-                font-size: 1.5rem;
-            }
-        }
-    </style>
+            setH();
+            window.addEventListener('resize', setH);
+            window.addEventListener('orientationchange', function () { lastW = 0; setTimeout(setH, 200); });
+        })();
+    </script>
 </head>
-<body>
-<div class="form-container">
-    <!-- Welcome Section -->
-    <div class="welcome-section">
-        <h2>Welcome Back!</h2>
-        <p>Already have an account?</p>
-        <a href="/auth/login" class="btn btn-primary">Login</a>
-    </div>
+<body class="g-body">
+<div class="g-wallpaper" aria-hidden="true"><span></span><span></span><span></span></div>
 
-    <!-- Register Section -->
-    <div class="form-section">
-        <h2>Register</h2>
-        <form action="/auth/register" method="post" class="needs-validation" novalidate>
-            <div class="row">
-                <!-- Column 1 -->
-                <div class="col-md-6 mb-3">
-                    <label for="username" class="form-label">Username</label>
-                    <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" required>
-                    <div class="invalid-feedback">Please enter your username.</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" name="email" class="form-control" placeholder="Enter email" required>
-                    <div class="invalid-feedback">Please enter a valid email address.</div>
-                </div>
-                <!-- Column 2 -->
-                <div class="col-md-6 mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required>
-                    <div class="invalid-feedback">Please enter a password.</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="name" class="form-label">Full Name</label>
-                    <input type="text" id="name" name="name" class="form-control" placeholder="Enter full name" required>
-                    <div class="invalid-feedback">Please enter your full name.</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="phone" class="form-label">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" class="form-control" placeholder="Enter phone number" required>
-                    <div class="invalid-feedback">Please enter your phone number.</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="address" class="form-label">Address</label>
-                    <textarea id="address" name="address" class="form-control" rows="2" placeholder="Enter address" required></textarea>
-                    <div class="invalid-feedback">Please enter your address.</div>
-                </div>
-            </div>
-            <button type="submit" class="btn btn-submit w-100 mt-3">Register</button>
-        </form>
-        <!-- Back to Home -->
-        <div class="text-center mt-3">
-            <a href="/ganma/index" class="text-secondary">Back to Home</a>
+<div class="g-auth g-auth--register">
+
+    <!-- Left brand panel (large screens only) -->
+    <aside class="g-auth-panel">
+        <a class="g-brand" th:href="@{/ganma/index}" href="/ganma/index">
+            <span class="g-brand-icon">G</span>Ganma
+        </a>
+        <div class="g-auth-panel-content">
+            <h1 class="g-auth-title">Create your account.</h1>
+            <p class="g-auth-lead">It only takes a minute. Then you can shop, save favourites and track every order.</p>
+            <ul class="g-benefits">
+                <li>
+                    <span class="g-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7Z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z"/></svg></span>
+                    Free to join
+                </li>
+                <li>
+                    <span class="g-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span>
+                    Save your favourite products
+                </li>
+                <li>
+                    <span class="g-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+                    Track every order
+                </li>
+            </ul>
         </div>
-    </div>
+        <p class="g-auth-panel-foot">Need help? Contact our customer service.</p>
+    </aside>
+
+    <!-- Right: registration form -->
+    <main class="g-auth-main">
+        <div class="g-auth-top">
+            <a class="g-pill" th:href="@{/ganma/index}" href="/ganma/index" aria-label="Back to shop">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                <span class="g-pill-text">Back to shop</span>
+            </a>
+            <p class="g-reg-mtitle" aria-hidden="true">Create account</p>
+            <a class="g-brand" th:href="@{/ganma/index}" href="/ganma/index" aria-label="Ganma home">
+                <span class="g-brand-icon">G</span><span class="g-brand-name">Ganma</span>
+            </a>
+        </div>
+
+        <div class="g-auth-body">
+            <form class="g-auth-card" th:action="@{/auth/register}" action="/auth/register" method="post" novalidate id="registerForm">
+                <div class="g-auth-card-head">
+                    <h2 class="g-auth-card-title">Create account</h2>
+                </div>
+
+                <div class="g-alert g-alert-error" role="alert" th:if="${error}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                    <span th:text="${error}">Something went wrong. Please try again.</span>
+                </div>
+
+                <!-- Your details -->
+                <p class="g-sec">Your details</p>
+                <div class="g-reg-grid">
+                    <div class="g-field">
+                        <label class="g-label" for="name">Full name</label>
+                        <div class="g-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                            <input class="g-input" type="text" id="name" name="name" th:value="${user?.name}"
+                                   placeholder="Your full name" autocomplete="name" maxlength="255" required
+                                   aria-describedby="name-error">
+                        </div>
+                        <p class="g-field-error" id="name-error" hidden>Please enter your full name.</p>
+                    </div>
+                    <div class="g-field">
+                        <label class="g-label" for="phone">Phone number</label>
+                        <div class="g-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>
+                            <input class="g-input" type="tel" id="phone" name="phone" th:value="${user?.phone}"
+                                   placeholder="e.g. 012 345 6789" autocomplete="tel" inputmode="tel" maxlength="20" required
+                                   aria-describedby="phone-error">
+                        </div>
+                        <p class="g-field-error" id="phone-error" hidden>Please enter a valid phone number.</p>
+                    </div>
+                </div>
+
+                <!-- Delivery address -->
+                <p class="g-sec">Delivery address</p>
+                <div class="g-field g-addr-field">
+                    <label class="g-label" for="address">Delivery address</label>
+                    <div class="g-input-wrap g-addr-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <textarea class="g-input" id="address" name="address" rows="2" maxlength="255" required
+                                  th:text="${user?.address}"
+                                  placeholder="Start typing your street or area"
+                                  autocomplete="off" spellcheck="false"
+                                  role="combobox" aria-autocomplete="list" aria-expanded="false"
+                                  aria-controls="address-list" aria-describedby="address-error"></textarea>
+                        <button type="button" class="g-loc-btn" id="useLocation" hidden
+                                aria-label="Use my current location" title="Use my current location">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+                            <span class="g-loc-text">Use my location</span>
+                        </button>
+                    </div>
+                    <ul class="g-suggest" id="address-list" role="listbox" aria-label="Address suggestions" hidden></ul>
+                    <!-- Shown after picking an address that has no house number -->
+                    <div class="g-unit-ask" id="unitAsk" role="group" aria-labelledby="unitAskTitle" hidden>
+                        <p class="g-unit-ask-title" id="unitAskTitle">House / unit number <span>(optional)</span></p>
+                        <p class="g-unit-ask-sub">This address has no house number. Add yours so we deliver to the right door.</p>
+                        <div class="g-unit-ask-row">
+                            <div class="g-input-wrap">
+                                <input class="g-input" type="text" id="unitNo"
+                                       autocomplete="off" autocapitalize="characters" maxlength="30"
+                                       aria-labelledby="unitAskTitle">
+                            </div>
+                            <button type="button" class="g-btn g-btn-primary" id="unitAdd">Add</button>
+                        </div>
+                        <button type="button" class="g-unit-skip" id="unitSkip">Skip, no house number</button>
+                    </div>
+                    <p class="g-field-error" id="address-error" hidden>Please enter your delivery address.</p>
+                </div>
+
+                <!-- Login details -->
+                <p class="g-sec">Login details</p>
+                <div class="g-reg-grid g-reg-grid-3">
+                    <div class="g-field g-span-sm">
+                        <label class="g-label" for="email">Email</label>
+                        <div class="g-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                            <input class="g-input" type="email" id="email" name="email" th:value="${user?.email}"
+                                   placeholder="you@example.com" autocomplete="email" inputmode="email"
+                                   autocapitalize="none" spellcheck="false" maxlength="255" required
+                                   aria-describedby="email-error">
+                        </div>
+                        <p class="g-field-error" id="email-error" hidden>Please enter a valid email address.</p>
+                    </div>
+                    <div class="g-field">
+                        <label class="g-label" for="username">Username</label>
+                        <div class="g-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+                            <input class="g-input" type="text" id="username" name="username" th:value="${user?.username}"
+                                   placeholder="Choose a username" autocomplete="username"
+                                   autocapitalize="none" spellcheck="false" maxlength="255" required
+                                   aria-describedby="username-error">
+                        </div>
+                        <p class="g-field-error" id="username-error" hidden>Please choose a username.</p>
+                    </div>
+                    <div class="g-field">
+                        <label class="g-label" for="password">Password</label>
+                        <div class="g-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                            <input class="g-input" type="password" id="password" name="password"
+                                   placeholder="Create a password" autocomplete="new-password" required
+                                   aria-describedby="password-error">
+                            <button class="g-toggle g-toggle-icon" type="button" id="togglePassword"
+                                    aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password">
+                                <svg class="g-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="g-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.5"/><path d="M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>
+                            </button>
+                        </div>
+                        <p class="g-field-error" id="password-error" hidden>Please create a password.</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="g-btn g-btn-primary g-btn-block">Create account</button>
+
+                <p class="g-auth-switch">Already have an account? <a th:href="@{/auth/login}" href="/auth/login">Sign in</a></p>
+
+                <!-- Taller phones / tablets: larger sign-in button at the bottom of the card -->
+                <div class="g-auth-switch-m">
+                    <span class="g-divider">Already have an account?</span>
+                    <a class="g-btn g-btn-secondary g-btn-block" th:href="@{/auth/login}" href="/auth/login">Sign in</a>
+                </div>
+            </form>
+        </div>
+    </main>
 </div>
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Form Validation -->
 <script>
-    (() => {
-        'use strict';
-        const forms = document.querySelectorAll('.needs-validation');
-        Array.from(forms).forEach(form => {
-            form.addEventListener('submit', event => {
-                if (!form.checkValidity()) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                }
-                form.classList.add('was-validated');
-            }, false);
+    (function () {
+        /* ---------- Show / hide password ---------- */
+        var pwd = document.getElementById('password');
+        var toggle = document.getElementById('togglePassword');
+        toggle.addEventListener('click', function () {
+            var show = pwd.type === 'password';
+            pwd.type = show ? 'text' : 'password';
+            var label = show ? 'Hide password' : 'Show password';
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+            toggle.setAttribute('aria-pressed', String(show));
         });
+
+        /* ---------- Field checks with clear messages ---------- */
+        var checks = {
+            name: function (v) { return v.length > 0; },
+            phone: function (v) { return /^[+\d][\d\s-]{6,18}$/.test(v); },
+            address: function (v) { return v.length > 0; },
+            email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); },
+            username: function (v) { return v.length > 0; },
+            password: function (v) { return v.length > 0; }
+        };
+        function setInvalid(id, bad) {
+            var input = document.getElementById(id);
+            input.closest('.g-input-wrap').classList.toggle('is-invalid', bad);
+            input.setAttribute('aria-invalid', String(bad));
+            document.getElementById(id + '-error').hidden = !bad;
+        }
+        Object.keys(checks).forEach(function (id) {
+            document.getElementById(id).addEventListener('input', function (e) {
+                if (checks[id](e.target.value.trim())) setInvalid(id, false);
+            });
+        });
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            var first = null;
+            Object.keys(checks).forEach(function (id) {
+                var bad = !checks[id](document.getElementById(id).value.trim());
+                setInvalid(id, bad);
+                if (bad && !first) first = document.getElementById(id);
+            });
+            if (first) { e.preventDefault(); first.focus(); }
+        });
+
+        /* ---------- Address box: grow with its text ---------- */
+        var addr = document.getElementById('address');
+        function fit() {
+            addr.style.height = '';
+            /* empty: let the CSS keep the box one line high with the placeholder centred */
+            if (!addr.value) return;
+            addr.style.height = 'auto';
+            addr.style.height = addr.scrollHeight + 'px';
+        }
+        addr.addEventListener('input', fit);
+        fit();
+
+        /* ---------- Address suggestions (OpenStreetMap data via Photon) ---------- */
+        var PHOTON = 'https://photon.komoot.io';
+        var MY_BBOX = '99.6,0.85,119.3,7.4'; // Malaysia
+        var list = document.getElementById('address-list');
+        var items = [], active = -1, timer = null, ctrl = null, lastQuery = '';
+        var pinSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+        function uniq(parts) {
+            var out = [];
+            parts.forEach(function (p) {
+                p = (p || '').trim();
+                if (p && out.every(function (o) { return o.toLowerCase() !== p.toLowerCase(); })) out.push(p);
+            });
+            return out;
+        }
+        function describe(pr) {
+            var street = pr.street ? ((pr.housenumber ? pr.housenumber + ', ' : '') + pr.street) : '';
+            var main = pr.name || street || pr.district || pr.city || '';
+            var area = uniq([pr.name ? street : '', pr.district || pr.locality, (pr.postcode ? pr.postcode + ' ' : '') + (pr.city || pr.county || ''), pr.state])
+                .filter(function (p) { return p.toLowerCase() !== main.toLowerCase(); });
+            return { main: main, sub: area.join(', '), full: uniq([main].concat(area)).join(', '), hasNo: !!pr.housenumber };
+        }
+        function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+        function close() {
+            list.hidden = true; list.innerHTML = ''; items = []; active = -1;
+            addr.setAttribute('aria-expanded', 'false');
+            addr.removeAttribute('aria-activedescendant');
+        }
+        function note(text) {
+            list.innerHTML = '<li class="g-suggest-note" role="presentation">' + esc(text) + '</li>';
+            list.hidden = false; addr.setAttribute('aria-expanded', 'true');
+        }
+        function render() {
+            if (!items.length) { note('No matching address found. You can keep typing it yourself.'); return; }
+            list.innerHTML = items.map(function (it, i) {
+                return '<li role="option" id="addr-opt-' + i + '" aria-selected="' + (i === active) + '" data-i="' + i + '">' +
+                    pinSvg + '<div><span class="main">' + esc(it.main) + '</span>' +
+                    (it.sub ? '<span class="sub">' + esc(it.sub) + '</span>' : '') + '</div></li>';
+            }).join('') + '<li class="g-suggest-credit" role="presentation">Map data © OpenStreetMap</li>';
+            list.hidden = false;
+            addr.setAttribute('aria-expanded', 'true');
+            if (active >= 0) addr.setAttribute('aria-activedescendant', 'addr-opt-' + active);
+            else addr.removeAttribute('aria-activedescendant');
+        }
+        /* ---------- Optional house / unit number ---------- */
+        var ask = document.getElementById('unitAsk');
+        var unitInput = document.getElementById('unitNo');
+        var pendingAddress = '';
+        // "5, ..." "12A ..." "No. 7 ..." "5-1, ..." "A-3-2, ..." "B1-02 ..." (but not street names like "SS2")
+        var HOUSE_NO = /^\s*(?:no\.?\s*)?(\d+[A-Za-z]?(?:[-\/][A-Za-z0-9]+)*|[A-Za-z]{1,2}\d{0,2}-\d+(?:[-\/][A-Za-z0-9]+)*)\s*(?:,\s*|\s+)/i;
+        // a number the person typed at the start, e.g. "5, Jalan ..." / "No. 12 Jalan ..." / "A-3-2, Jalan ..."
+        function typedHouseNo(text) {
+            var m = HOUSE_NO.exec(text || '');
+            return m ? m[1].toUpperCase() : '';
+        }
+        function openAsk(full, prefill) {
+            pendingAddress = full;
+            unitInput.value = prefill;
+            ask.hidden = false;
+            unitInput.focus();
+            unitInput.select();
+        }
+        function closeAsk(focusAddress) {
+            ask.hidden = true;
+            pendingAddress = '';
+            if (focusAddress) addr.focus();
+        }
+        function applyUnit() {
+            var no = unitInput.value.trim().replace(/,+$/, '');
+            if (no) {
+                addr.value = no + ', ' + pendingAddress;
+                fit();
+            }
+            closeAsk(true);
+        }
+        // clicking anywhere else, or typing in the address again, simply leaves the number out
+        document.addEventListener('mousedown', function (e) {
+            if (!ask.hidden && !ask.contains(e.target) && e.target !== addr) closeAsk(false);
+        });
+        addr.addEventListener('input', function () { if (!ask.hidden) closeAsk(false); });
+        document.getElementById('unitAdd').addEventListener('click', applyUnit);
+        document.getElementById('unitSkip').addEventListener('click', function () { closeAsk(true); });
+        unitInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); applyUnit(); }
+            else if (e.key === 'Escape') { e.preventDefault(); closeAsk(true); }
+        });
+
+        function choose(i) {
+            var it = items[i];
+            if (!it) return;
+            var typedNo = typedHouseNo(addr.value);
+            addr.value = it.full;
+            fit();
+            close();
+            setInvalid('address', false);
+            if (it.hasNo) { addr.focus(); return; }
+            openAsk(it.full, typedNo);
+        }
+        function search(q) {
+            if (ctrl) ctrl.abort();
+            ctrl = new AbortController();
+            var url = PHOTON + '/api/?limit=6&lang=en&bbox=' + MY_BBOX + '&q=' + encodeURIComponent(q);
+            fetch(url, { signal: ctrl.signal })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(function (data) {
+                    if (q !== lastQuery) return;
+                    var seen = {};
+                    items = (data.features || [])
+                        .filter(function (f) { return !f.properties.countrycode || f.properties.countrycode === 'MY'; })
+                        .map(function (f) { return describe(f.properties); })
+                        .filter(function (d) { if (!d.main || seen[d.full]) return false; seen[d.full] = 1; return true; })
+                        .slice(0, 5);
+                    active = -1;
+                    render();
+                })
+                .catch(function (err) {
+                    if (err.name === 'AbortError') return;
+                    note('Address suggestions are not available right now. Please type your full address.');
+                });
+        }
+        addr.addEventListener('input', function () {
+            // search without a leading house / unit number ("A-3-2, Jalan ..."): the map data
+            // rarely has it and it confuses the search; it is offered again after picking
+            var q = addr.value.trim();
+            var no = typedHouseNo(q);
+            if (no) q = q.replace(HOUSE_NO, '').trim();
+            clearTimeout(timer);
+            if (q.length < 3 || q.length > 120) { close(); return; }
+            lastQuery = q;
+            timer = setTimeout(function () { search(q); }, 350);
+        });
+        addr.addEventListener('keydown', function (e) {
+            if (list.hidden || !items.length) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; render(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; render(); }
+            else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(active); }
+            else if (e.key === 'Escape') { close(); }
+        });
+        list.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus in the box
+        list.addEventListener('click', function (e) {
+            var li = e.target.closest('li[data-i]');
+            if (li) choose(+li.getAttribute('data-i'));
+        });
+        addr.addEventListener('blur', function () { setTimeout(close, 150); });
+
+        /* ---------- Use my current location (needs HTTPS or localhost) ---------- */
+        var locBtn = document.getElementById('useLocation');
+        if (window.isSecureContext && navigator.geolocation) {
+            locBtn.hidden = false;
+            locBtn.addEventListener('click', function () {
+                locBtn.classList.add('is-busy');
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    var url = PHOTON + '/reverse?lang=en&lat=' + pos.coords.latitude + '&lon=' + pos.coords.longitude;
+                    fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+                        locBtn.classList.remove('is-busy');
+                        var f = (data.features || [])[0];
+                        if (!f) { addr.focus(); note('We could not find an address here. Please type it in.'); return; }
+                        items = [describe(f.properties)];
+                        choose(0);
+                    }).catch(function () {
+                        locBtn.classList.remove('is-busy');
+                        addr.focus();
+                        note('Address lookup is not available right now. Please type your address.');
+                    });
+                }, function () {
+                    locBtn.classList.remove('is-busy');
+                    addr.focus();
+                    note('Location is turned off. Please allow location, or type your address.');
+                }, { enableHighAccuracy: true, timeout: 10000 });
+            });
+        }
     })();
 </script>
 </body>
