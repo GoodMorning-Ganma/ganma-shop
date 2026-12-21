@@ -18,6 +18,7 @@ public interface ProductService {
     void deleteProductById(String Id);
     List<Product> searchProducts(Map<String, Object> params);
     List<String> getAllCategories();
+    String getCategoryName(String categoryId);
 
 
 }

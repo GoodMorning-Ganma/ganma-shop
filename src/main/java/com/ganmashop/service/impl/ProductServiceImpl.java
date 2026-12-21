@@ -72,5 +72,10 @@ public class ProductServiceImpl implements ProductService {
         return productDao.selectAllCategories();
     }
 
+    @Override
+    public String getCategoryName(String categoryId) {
+        return categoryId == null ? null : productDao.selectCategoryName(categoryId);
+    }
+
 
 }

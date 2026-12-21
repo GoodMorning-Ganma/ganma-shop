@@ -82,6 +82,10 @@
     </select>
 
     <!-- ✅ 修正分类查询 -->
+    <select id="selectCategoryName" resultType="string" parameterType="String">
+        SELECT type_name FROM category WHERE id = #{categoryId}
+    </select>
+
     <select id="selectAllCategories" resultType="string">
         SELECT DISTINCT category_id FROM product <!-- 使用实际分类字段 -->
     </select>

@@ -17,4 +17,5 @@ public interface ProductDao {
     void deleteProductById(String Id);
     List<Product> searchProducts(Map<String, Object> params);
     List<String> selectAllCategories();
+    String selectCategoryName(String categoryId);
 }

@@ -56,4 +56,12 @@ public class FavouriteServiceImpl implements FavouriteService {
             throw new BusinessException("Failed to delete selected cart items.");
         }
     }
+
+    @Override
+    public boolean isFavourite(String userId, String productId) {
+        if (Objects.isNull(userId) || Objects.isNull(productId)) {
+            return false;
+        }
+        return favouriteDao.checkFavouriteExists(userId, productId) > 0;
+    }
 }

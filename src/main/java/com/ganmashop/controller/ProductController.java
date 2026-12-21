@@ -47,6 +47,9 @@ public class ProductController {
                 return "error";
             }
             model.addAttribute("product", product);
+            model.addAttribute("categoryName", productService.getCategoryName(product.getCategoryId()));
+            model.addAttribute("isFavourite", favouriteService.isFavourite(user.getId(), id));
+            model.addAttribute("cartCount", cartService.getCartItems(user.getId()).size());
             return "product";
         }
     }

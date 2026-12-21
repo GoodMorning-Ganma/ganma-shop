@@ -13,4 +13,5 @@ import java.util.List;
 public interface FavouriteService {
     void addToFavourite(String userId, String productId);
     void deleteFavouriteItems(String userId, String productId);
+    boolean isFavourite(String userId, String productId);
 }
