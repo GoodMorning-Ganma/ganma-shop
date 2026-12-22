@@ -1,812 +1,384 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Checkout</title>
+    <!-- nothing to pay for (e.g. page reopened after the order was placed): back to the cart -->
+    <meta th:if="${#lists.isEmpty(orderItems)}" http-equiv="refresh" content="0;url=/ganma/cart">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-
-    <style>
-        :root {
-            --primary: #6f42c1;
-            --primary-dark: #5a32a3;
-            --accent: #0d6efd;
-            --surface: #ffffff;
-            --page-bg: #eef1f5;
-            --text-muted: #6c757d;
-            --radius: 1rem;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-            --shadow-sm: 0 2px 12px rgba(15, 23, 42, 0.06);
-        }
-
-        body {
-            background: var(--page-bg);
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-        }
-
-        .navbar {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            box-shadow: 0 4px 20px rgba(90, 50, 163, 0.25);
-        }
-
-        .checkout-hero {
-            max-width: 720px;
-            margin-bottom: 1.75rem;
-        }
-
-        .checkout-hero h1 {
-            font-size: clamp(1.5rem, 4vw, 1.85rem);
-            font-weight: 700;
-            color: #1a1a2e;
-            letter-spacing: -0.02em;
-        }
-
-        .checkout-hero p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-bottom: 0;
-        }
-
-        .checkout-card {
-            background: var(--surface);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 1.75rem 1.5rem;
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            height: 100%;
-        }
-
-        @media (min-width: 768px) {
-            .checkout-card {
-                padding: 2rem 2rem;
-            }
-        }
-
-        .section-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #1a1a2e;
-            margin-bottom: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .section-title i {
-            color: var(--primary);
-        }
-
-        .form-label {
-            font-weight: 600;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .form-control, .form-select {
-            border-radius: 0.65rem;
-            border-color: #dee2e6;
-            padding: 0.6rem 0.85rem;
-        }
-
-        .form-control:focus, .form-select:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.2);
-        }
-
-        .payment-tile {
-            cursor: pointer;
-            border: 2px solid #e9ecef;
-            border-radius: 0.85rem;
-            padding: 1rem 1.1rem;
-            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .payment-tile:hover {
-            border-color: #ced4da;
-            background: #fafbfc;
-        }
-
-        .payment-tile.active {
-            border-color: var(--primary);
-            background: linear-gradient(145deg, rgba(111, 66, 193, 0.06) 0%, rgba(111, 66, 193, 0.02) 100%);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .payment-tile .tile-icon {
-            width: 2.5rem;
-            height: 2.5rem;
-            border-radius: 0.65rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            background: #f3f0fa;
-            color: var(--primary);
-            flex-shrink: 0;
-        }
-
-        .payment-tile.active .tile-icon {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .payment-tile .tile-text strong {
-            display: block;
-            font-size: 0.95rem;
-            color: #1a1a2e;
-        }
-
-        .payment-tile .tile-text small {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-        }
-
-        .payment-tile input.form-check-input {
-            margin-top: 0.35rem;
-            flex-shrink: 0;
-        }
-
-        .payment-details {
-            border-radius: 0.85rem;
-            background: #f8f9fb;
-            border: 1px solid #e9ecef;
-            padding: 1.25rem;
-            margin-top: 0.5rem;
-        }
-
-        .issuer-badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.35rem;
-            margin-top: 0.35rem;
-        }
-
-        .issuer-badge {
-            font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            padding: 0.2rem 0.45rem;
-            border-radius: 0.35rem;
-            background: #fff;
-            border: 1px solid #dee2e6;
-            color: #495057;
-        }
-
-        .bank-option {
-            border: 2px solid #e9ecef;
-            border-radius: 0.75rem;
-            padding: 0.85rem 1rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-        }
-
-        .bank-option:hover {
-            border-color: #ced4da;
-            background: #fff;
-        }
-
-        .bank-option:has(input:checked) {
-            border-color: var(--primary);
-            background: rgba(111, 66, 193, 0.06);
-        }
-
-        .bank-option input {
-            flex-shrink: 0;
-        }
-
-        .order-summary-card .summary-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            padding: 0.65rem 0;
-            border-bottom: 1px solid #f0f0f0;
-            font-size: 0.95rem;
-        }
-
-        .order-summary-card .summary-row:last-of-type {
-            border-bottom: none;
-        }
-
-        .order-summary-card .summary-total {
-            margin-top: 0.75rem;
-            padding-top: 1rem;
-            border-top: 2px solid #1a1a2e;
-            font-size: 1.1rem;
-        }
-
-        .btn-confirm {
-            background: linear-gradient(135deg, var(--accent) 0%, #0b5ed7 100%);
-            border: none;
-            box-shadow: 0 4px 14px rgba(13, 110, 253, 0.35);
-        }
-
-        .btn-confirm:hover {
-            background: linear-gradient(135deg, #0b5ed7 0%, #0a58ca 100%);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(13, 110, 253, 0.4);
-        }
-
-        .modal-header {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .modal-footer {
-            border-top: none;
-        }
-
-        .invalid-hint {
-            font-size: 0.8rem;
-            color: #dc3545;
-            margin-top: 0.25rem;
-            display: none;
-        }
-
-        .is-invalid-field ~ .invalid-hint,
-        .is-invalid-field + .invalid-hint {
-            display: block;
-        }
-
-        /* Contact & shipping — clearer grouping */
-        .checkout-details-block {
-            border-radius: 0.85rem;
-            background: linear-gradient(180deg, #f8f9fb 0%, #f3f4f7 100%);
-            border: 1px solid #e9ecef;
-            padding: 1.1rem 1.15rem 1.15rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .checkout-details-block .details-heading {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
-            margin-bottom: 0.85rem;
-        }
-
-        .checkout-field-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.65rem;
-        }
-
-        .checkout-field-row .field-icon {
-            width: 2.25rem;
-            height: 2.25rem;
-            border-radius: 0.55rem;
-            background: #fff;
-            border: 1px solid #e9ecef;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary);
-            flex-shrink: 0;
-            font-size: 1rem;
-        }
-
-        .checkout-field-row .field-body {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .checkout-field-row + .checkout-field-row {
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px dashed rgba(0, 0, 0, 0.08);
-        }
-
-        /* Mobile: comfortable tap targets */
-        @media (max-width: 767.98px) {
-            .checkout-card {
-                padding: 1.25rem 1.1rem;
-            }
-
-            .form-control, .form-select, textarea.form-control {
-                min-height: 48px;
-                font-size: 1rem;
-            }
-
-            textarea.form-control {
-                min-height: 6.5rem;
-            }
-
-            .payment-tile {
-                padding: 1rem 1rem;
-                min-height: 3.5rem;
-            }
-
-            .btn-confirm, .btn-confirm-sticky {
-                min-height: 48px;
-                padding-top: 0.65rem;
-                padding-bottom: 0.65rem;
-            }
-        }
-
-        /* Sticky total + confirm (mobile — use d-flex d-md-none on element) */
-        .checkout-sticky-cta {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 1030;
-            padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom, 0));
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(8px);
-            border-top: 1px solid #e9ecef;
-            box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
-            gap: 0.75rem;
-            align-items: center;
-        }
-
-        @media (max-width: 767.98px) {
-            body.checkout-has-sticky {
-                padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0));
-            }
-
-            .checkout-inline-confirm {
-                display: none !important;
-            }
-        }
-
-        .checkout-sticky-cta .sticky-total-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-        }
-
-        .checkout-sticky-cta .sticky-total-value {
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: #1a1a2e;
-            line-height: 1.2;
-        }
-
-        .checkout-sticky-cta .btn-confirm-sticky {
-            flex: 1;
-            max-width: 12.5rem;
-            font-weight: 700;
-            border-radius: 0.75rem;
-            background: linear-gradient(135deg, var(--accent) 0%, #0b5ed7 100%);
-            border: none;
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(13, 110, 253, 0.35);
-        }
-
-        .modal-footer.checkout-modal-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-            gap: 0.65rem;
-        }
-
-        @media (min-width: 576px) {
-            .modal-footer.checkout-modal-actions {
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-            }
-        }
-
-        .checkout-modal-actions .btn {
-            min-height: 48px;
-        }
-
-        @media (min-width: 576px) {
-            .checkout-modal-actions form,
-            .checkout-modal-actions #modal-submit {
-                width: auto;
-            }
-        }
-    </style>
+    <title>Checkout · Ganma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <!-- top bar styles are shared with the home page -->
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
+    <!-- page frame and back button are shared with the product page -->
+    <link rel="stylesheet" th:href="@{/css/product.css}" href="/css/product.css">
+    <link rel="stylesheet" th:href="@{/css/checkout.css}" href="/css/checkout.css">
 </head>
-<body class="checkout-has-sticky">
+<body class="g-body">
+<div class="g-wallpaper" aria-hidden="true"><span></span><span></span><span></span></div>
 
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="/ganma/index">Ganma</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+<div class="gp-page gk-page">
 
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="/ganma/cart">Cart</a></li>
-                <li class="nav-item" th:if="${isLoggedIn}">
-                    <a class="nav-link" href="/ganma/account">Account</a>
+    <!-- Top bar -->
+    <header class="h-top">
+        <div class="h-bar g-glass">
+            <a class="h-brand" href="/ganma/index" aria-label="Ganma home"><span class="h-logo">G</span>Ganma</a>
+            <a class="gp-back" href="/ganma/cart">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Back<i> to cart</i></span>
+            </a>
+            <nav class="h-nav h-d" aria-label="Main">
+                <a class="h-nv" href="/ganma/favourite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Favourites</span>
+                </a>
+                <a class="h-nv" href="/ganma/cart" aria-current="page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg><span>Cart</span>
+                </a>
+                <a class="h-nv" href="/ganma/account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span>
+                </a>
+                <a class="h-nv" th:if="${isAdminUser}" href="/admin/index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg><span>管理后台</span>
+                </a>
+                <a class="h-nv out" href="/auth/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <h1 class="gk-title">Checkout</h1>
+
+    <form class="gk-panel" id="checkoutForm" method="post" action="/ganma/checkout/submit" novalidate
+          th:with="needsAddress=${#strings.isEmpty(user.phone) or #strings.isEmpty(user.address)}">
+        <input type="hidden" name="productIds" th:each="item : ${orderItems}" th:value="${item.cart.productId}">
+        <input type="hidden" name="paymentMethod" id="paymentMethod">
+        <input type="hidden" name="bankProvider" id="bankProvider">
+        <input type="hidden" name="cardIssuer" id="cardIssuer">
+
+        <!-- Address and payment -->
+        <div class="gk-pay">
+            <div class="gk-fields">
+                <p class="gk-alert" role="alert" th:if="${error}" th:text="${error}">Error</p>
+
+                <section class="gk-block" id="addressBlock" th:classappend="${needsAddress} ? 'is-new'">
+                    <h2 class="gk-h2">Deliver to</h2>
+                    <div class="gk-row">
+                        <i class="gk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg></i>
+                        <div>
+                            <span class="gk-label">Deliver to</span>
+                            <b id="toName">Add your address</b>
+                            <p id="toText">Name, phone number and address</p>
+                        </div>
+                        <button type="button" class="gk-change" data-open="addressSheet" aria-label="Change delivery details">Change</button>
+                    </div>
+
+                    <div class="gk-sheet gk-sheet-address" id="addressSheet" tabindex="-1">
+                        <div class="gk-sheet-head"><h2 id="addressSheetTitle">Delivery details</h2><button type="button" class="gk-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+                        <p class="gk-hint">Used for this order only.</p>
+                        <div class="gk-grid">
+                            <label class="gk-f"><span>Full name</span><input type="text" id="fullName" name="fullName" autocomplete="name" maxlength="100" th:value="${user.username}" aria-describedby="fullNameErr"><small class="gk-err" id="fullNameErr" hidden></small></label>
+                            <label class="gk-f"><span>Phone number</span><input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="30" th:value="${user.phone}" aria-describedby="phoneErr"><small class="gk-err" id="phoneErr" hidden></small></label>
+                            <label class="gk-f gk-wide"><span>Delivery address</span><textarea id="address" name="address" rows="2" autocomplete="street-address" maxlength="250" placeholder="House number, street, postcode, city" th:text="${user.address}" aria-describedby="addressErr"></textarea><small class="gk-err" id="addressErr" hidden></small></label>
+                        </div>
+                        <button type="button" class="g-btn g-btn-primary gk-ok" id="addressOk">Save</button>
+                    </div>
+                </section>
+
+                <section class="gk-block">
+                    <h2 class="gk-h2" id="payHeading">Pay with</h2>
+                    <div class="gk-row gk-row-pay">
+                        <i class="gk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></i>
+                        <div>
+                            <span class="gk-label">Pay with</span>
+                            <b id="payName">Choose how to pay</b>
+                            <p id="payText">Card, eWallet or bank</p>
+                        </div>
+                        <button type="button" class="gk-change" data-open="paySheet" id="payChange">Choose</button>
+                    </div>
+                    <p class="gk-err gk-pay-err" id="payErr" role="alert" hidden>Please choose how to pay.</p>
+
+                    <div class="gk-sheet" id="paySheet" tabindex="-1">
+                        <div class="gk-sheet-head"><h2 id="paySheetTitle">How to pay</h2><button type="button" class="gk-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+                        <div class="gk-opts" role="radiogroup" aria-label="How to pay">
+                            <label class="gk-opt gk-opt-card"><input type="radio" name="payChoice" value="card" data-name="Credit / debit card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Credit / debit card</span></label>
+                            <label class="gk-opt gk-opt-tng"><input type="radio" name="payChoice" value="tng" data-name="Touch ’n Go eWallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/></svg><span>Touch ’n Go eWallet</span></label>
+                            <label class="gk-opt gk-opt-maybank2u"><input type="radio" name="payChoice" value="maybank2u" data-name="Maybank2u"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10 12 4l8 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span>Maybank2u</span></label>
+                            <label class="gk-opt gk-opt-cimb"><input type="radio" name="payChoice" value="cimb" data-name="CIMB Clicks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10 12 4l8 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span>CIMB Clicks</span></label>
+                            <label class="gk-opt gk-opt-publicbank"><input type="radio" name="payChoice" value="publicbank" data-name="Public Bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10 12 4l8 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span>Public Bank</span></label>
+                        </div>
+                        <button type="button" class="g-btn g-btn-primary gk-ok" id="payOk">Done</button>
+                    </div>
+
+                    <!-- card inputs have no name on purpose: card details never leave the browser -->
+                    <div class="gk-sheet gk-card" id="cardSheet" tabindex="-1">
+                        <div class="gk-sheet-head"><h2 id="cardSheetTitle">Card details</h2><button type="button" class="gk-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+                        <div class="gk-grid gk-grid-card">
+                            <label class="gk-f gk-f-number"><span>Card number</span><input type="text" id="cardNumber" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="0000 0000 0000 0000" aria-describedby="cardNumberErr"><small class="gk-err" id="cardNumberErr" hidden></small></label>
+                            <label class="gk-f gk-f-name"><span>Name on card</span><input type="text" id="cardName" autocomplete="cc-name" maxlength="60" placeholder="As shown on card" aria-describedby="cardNameErr"><small class="gk-err" id="cardNameErr" hidden></small></label>
+                            <label class="gk-f"><span>Expiry</span><input type="text" id="cardExpiry" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY" aria-describedby="cardExpiryErr"><small class="gk-err" id="cardExpiryErr" hidden></small></label>
+                            <label class="gk-f"><span>CVV</span><input type="password" id="cardCvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="3 digits" aria-describedby="cardCvvErr"><small class="gk-err" id="cardCvvErr" hidden></small></label>
+                        </div>
+                        <button type="button" class="g-btn g-btn-primary gk-ok" id="cardOk">Use this card</button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="gk-dock">
+                <div class="gk-dock-total"><span>Total</span><b th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 2)}">RM 0.00</b></div>
+                <button type="button" class="g-btn g-btn-primary gk-go" id="confirmBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Confirm order</button>
+            </div>
+        </div>
+
+        <!-- Order -->
+        <section class="gk-order" id="order" aria-labelledby="orderTitle" th:with="n=${#lists.size(orderItems)}">
+            <div class="gk-order-head">
+                <h2 id="orderTitle"><span class="gk-only-d">Your order</span><span class="gk-only-m" th:text="${n} + (${n} == 1 ? ' product' : ' products')">3 products</span></h2>
+                <button type="button" class="gk-all" id="orderAll" aria-expanded="false" aria-controls="orderList"><span>See all</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            </div>
+            <ul class="gk-items" id="orderList">
+                <li th:each="item : ${orderItems}">
+                    <img th:src="@{'/images/' + ${item.product.imageName}}" th:alt="${item.product.name}" alt="">
+                    <div><h3 th:text="${item.product.name}">Product</h3><p th:text="'RM ' + ${#numbers.formatDecimal(item.cart.price, 1, 2)} + ' × ' + ${item.cart.quantity}">RM 0.00 × 1</p></div>
+                    <b th:text="'RM ' + ${#numbers.formatDecimal(item.cart.price * item.cart.quantity, 1, 2)}">RM 0.00</b>
                 </li>
             </ul>
+            <dl class="gk-sums">
+                <div><dt>Products</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(subtotal, 1, 2)}">RM 0.00</dd></div>
+                <div><dt>Delivery</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(deliveryFee, 1, 2)}">RM 0.00</dd></div>
+                <div class="gk-total"><dt>Total</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 2)}">RM 0.00</dd></div>
+            </dl>
+        </section>
 
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item" th:if="${isAdminUser}">
-                    <a class="nav-link" href="/admin/index">管理后台</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="${isLoggedIn ? '/auth/logout' : '/auth/login'}">
-                        <span th:text="${isLoggedIn ? 'Logout' : 'Login'}"></span>
-                    </a>
-                </li>
-            </ul>
+        <!-- Last check before the payment page -->
+        <div class="gk-sheet gk-sheet-confirm" id="confirmSheet" tabindex="-1">
+            <div class="gk-sheet-head"><h2 id="confirmSheetTitle">Is everything correct?</h2><button type="button" class="gk-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+            <dl class="gk-check">
+                <div><dt>Deliver to</dt><dd id="checkTo"></dd></div>
+                <div><dt>Pay with</dt><dd id="checkPay"></dd></div>
+                <div><dt>Total</dt><dd class="gk-check-total" th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 2)}">RM 0.00</dd></div>
+            </dl>
+            <button type="button" class="g-btn g-btn-primary gk-ok" id="submitBtn">Yes, confirm order</button>
+            <button type="button" class="g-btn g-btn-secondary gk-later" id="laterBtn">Save and pay later</button>
         </div>
-    </div>
-</nav>
-
-<div class="container my-4 my-md-5">
-
-    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <span th:text="${error}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-
-    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
-        <span th:text="${success}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-
-    <div class="checkout-hero">
-        <h1><i class="bi bi-bag-check me-2 text-primary"></i>Checkout</h1>
-        <p>Review your details, choose how you want to pay, then confirm your order.</p>
-    </div>
-
-    <div class="row g-4 flex-column flex-md-row">
-
-        <div class="col-md-6">
-            <div class="checkout-card">
-                <h2 class="section-title"><i class="bi bi-credit-card-2-front"></i> Checkout &amp; payment</h2>
-
-                <form id="checkout-form" method="post" th:action="@{/ganma/checkout/submit}" novalidate>
-
-                    <input type="hidden" name="productIds"
-                           th:each="id : ${productIds}"
-                           th:value="${id}"/>
-
-                    <div class="checkout-details-block mb-3">
-                        <div class="details-heading">Shipping details</div>
-                        <div class="row g-3">
-                            <div class="col-12 col-sm-6">
-                                <div class="checkout-field-row">
-                                    <span class="field-icon d-none d-sm-flex" aria-hidden="true"><i class="bi bi-person"></i></span>
-                                    <div class="field-body">
-                                        <label class="form-label" for="fullName">Full name</label>
-                                        <input type="text" class="form-control" id="fullName" name="fullName"
-                                               th:value="${user.username}" autocomplete="name" placeholder="As on your ID">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <div class="checkout-field-row">
-                                    <span class="field-icon d-none d-sm-flex" aria-hidden="true"><i class="bi bi-telephone"></i></span>
-                                    <div class="field-body">
-                                        <label class="form-label" for="phone">Phone number</label>
-                                        <input type="tel" class="form-control" id="phone" name="phone"
-                                               th:value="${user.phone}" autocomplete="tel" placeholder="For delivery updates">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="checkout-field-row">
-                                    <span class="field-icon d-none d-sm-flex" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
-                                    <div class="field-body">
-                                        <label class="form-label" for="address">Shipping address</label>
-                                        <textarea class="form-control" id="address" name="address" rows="3" autocomplete="street-address"
-                                                  placeholder="Street, unit, city, postcode"
-                                                  th:text="${user.address != null ? user.address : ''}"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row g-3">
-
-                        <div class="col-12">
-                            <label class="form-label d-block mb-2">Select payment method</label>
-                            <div class="d-flex flex-column flex-sm-row gap-3">
-                                <label class="payment-tile active flex-fill mb-0" id="tile-credit" for="credit">
-                                    <input class="form-check-input" type="radio" name="paymentMethod" value="credit" id="credit" checked>
-                                    <span class="tile-icon"><i class="bi bi-credit-card"></i></span>
-                                    <span class="tile-text">
-                                        <strong>Credit / debit card</strong>
-                                        <small>Visa, Maybank, OCBC &amp; more</small>
-                                    </span>
-                                </label>
-
-                                <label class="payment-tile flex-fill mb-0" id="tile-bank" for="bank">
-                                    <input class="form-check-input" type="radio" name="paymentMethod" value="bank" id="bank">
-                                    <span class="tile-icon"><i class="bi bi-phone"></i></span>
-                                    <span class="tile-text">
-                                        <strong>Online banking &amp; e-wallet</strong>
-                                        <small>Touch ’n Go &amp; bank portals</small>
-                                    </span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Credit card details -->
-                        <div class="col-12" id="panel-credit">
-                            <div class="payment-details">
-                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
-                                    <div>
-                                        <span class="fw-semibold text-dark">Card details</span>
-                                        <div class="issuer-badges" aria-hidden="true">
-                                            <span class="issuer-badge" style="color:#1a1f71;">VISA</span>
-                                            <span class="issuer-badge" style="color:#ffc107;">MAYBANK</span>
-                                            <span class="issuer-badge" style="color:#e31837;">OCBC</span>
-                                            <span class="issuer-badge">MASTERCARD</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row g-3">
-                                    <div class="col-12">
-                                        <label class="form-label" for="cardIssuer">Card issuer / network</label>
-                                        <select class="form-select" id="cardIssuer" name="cardIssuer">
-                                            <option value="visa">Visa</option>
-                                            <option value="maybank">Maybank</option>
-                                            <option value="ocbc">OCBC Bank</option>
-                                            <option value="mastercard">Mastercard</option>
-                                            <option value="amex">American Express</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label" for="cardNumber">Card number</label>
-                                        <input type="text" class="form-control font-monospace" id="cardNumber" name="cardNumber"
-                                               inputmode="numeric" autocomplete="cc-number" maxlength="19"
-                                               placeholder="0000 0000 0000 0000">
-                                        <div class="invalid-hint" id="hint-cardNumber">Enter 15 digits (Amex) or 16 digits (Visa / Mastercard / most banks).</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="cardExpiry">Expiry (MM/YY)</label>
-                                        <input type="text" class="form-control font-monospace" id="cardExpiry" name="cardExpiry"
-                                               inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY">
-                                        <div class="invalid-hint" id="hint-cardExpiry">Use format MM/YY.</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="cardCvv">CVV</label>
-                                        <input type="password" class="form-control font-monospace" id="cardCvv" name="cardCvv"
-                                               inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="•••">
-                                        <div class="invalid-hint" id="hint-cardCvv">Enter 3 or 4 digits.</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label" for="cardName">Name on card</label>
-                                        <input type="text" class="form-control" id="cardName" name="cardName"
-                                               autocomplete="cc-name" placeholder="As shown on card">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Online banking / e-wallet -->
-                        <div class="col-12 d-none" id="panel-bank">
-                            <div class="payment-details">
-                                <span class="fw-semibold text-dark d-block mb-3">Choose provider</span>
-                                <div class="d-flex flex-column gap-2">
-                                    <label class="bank-option mb-0">
-                                        <input type="radio" name="bankProvider" value="tng" class="form-check-input" checked>
-                                        <span class="fw-semibold">Touch ’n Go eWallet</span>
-                                    </label>
-                                    <label class="bank-option mb-0">
-                                        <input type="radio" name="bankProvider" value="maybank2u" class="form-check-input">
-                                        <span>Maybank2u</span>
-                                    </label>
-                                    <label class="bank-option mb-0">
-                                        <input type="radio" name="bankProvider" value="cimb" class="form-check-input">
-                                        <span>CIMB Clicks</span>
-                                    </label>
-                                    <label class="bank-option mb-0">
-                                        <input type="radio" name="bankProvider" value="publicbank" class="form-check-input">
-                                        <span>Public Bank</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-12 text-end pt-2 checkout-inline-confirm">
-                            <button type="button" class="btn btn-primary btn-confirm px-4 py-2 rounded-pill fw-bold js-open-confirm">
-                                <i class="bi bi-check-circle me-2"></i>Confirm order
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="checkout-card order-summary-card">
-                <h2 class="section-title"><i class="bi bi-receipt"></i> Order summary</h2>
-
-                <div class="summary-body">
-                    <div class="summary-row" th:each="item : ${orderItems}">
-                        <span th:text="${item.product.name} + ' × ' + ${item.cart.quantity}"></span>
-                        <strong th:text="'RM ' + ${#numbers.formatDecimal(item.cart.price * item.cart.quantity, 1, 2)}"></strong>
-                    </div>
-
-                    <div class="summary-row">
-                        <span class="text-muted">Delivery fee</span>
-                        <span th:text="'RM ' + ${#numbers.formatDecimal(deliveryFee, 1, 2)}"></span>
-                    </div>
-
-                    <div class="summary-row">
-                        <span class="text-muted">Service tax (0%)</span>
-                        <span th:text="'RM ' + ${#numbers.formatDecimal(tax, 1, 2)}"></span>
-                    </div>
-
-                    <div class="summary-row summary-total">
-                        <span>Total</span>
-                        <span th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 2)}"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    </form>
+    <div class="gk-dim" id="dim" hidden></div>
 </div>
 
-<div class="checkout-sticky-cta d-flex d-md-none" role="region" aria-label="Order total and confirm">
-    <div class="flex-shrink-0">
-        <div class="sticky-total-label">Total</div>
-        <div class="sticky-total-value" th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 2)}">RM 0.00</div>
-    </div>
-    <button type="button" class="btn btn-confirm-sticky js-open-confirm ms-auto">
-        <i class="bi bi-check-circle me-1"></i>Confirm order
-    </button>
-</div>
-
-<div class="modal fade" id="confirmModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header px-4 pt-4">
-                <h5 class="modal-title fw-bold">Confirm order</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body px-4 text-muted small">
-                You will proceed to payment after confirming. You can still save as pending from the next step if needed.
-            </div>
-            <div class="modal-footer checkout-modal-actions px-4 pb-4">
-                <form method="post" th:action="@{/ganma/orderPayment/pending}" class="m-0 w-100">
-                    <input type="hidden" name="productIds"
-                           th:each="id : ${productIds}"
-                           th:value="${id}" />
-                    <button type="submit" class="btn btn-outline-secondary rounded-pill px-3 w-100">No, save pending</button>
-                </form>
-                <button type="submit" form="checkout-form" class="btn btn-success rounded-pill px-4 fw-semibold w-100" id="modal-submit">
-                    Confirm order
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-(function () {
-    const creditRadio = document.getElementById('credit');
-    const bankRadio = document.getElementById('bank');
-    const tileCredit = document.getElementById('tile-credit');
-    const tileBank = document.getElementById('tile-bank');
-    const panelCredit = document.getElementById('panel-credit');
-    const panelBank = document.getElementById('panel-bank');
-    const cardNumber = document.getElementById('cardNumber');
-    const cardExpiry = document.getElementById('cardExpiry');
-    const cardCvv = document.getElementById('cardCvv');
-    const openConfirmButtons = document.querySelectorAll('.js-open-confirm');
-    const form = document.getElementById('checkout-form');
+    (function () {
+        function $(id) { return document.getElementById(id); }
+        var form = $('checkoutForm'), dim = $('dim');
+        var phone = window.matchMedia('(max-width: 767.98px)');
+        var block = $('addressBlock');
+        var radios = form.querySelectorAll('[name="payChoice"]');
+        var addressFields = ['fullName', 'phone', 'address'];
+        var openSheet = null, opener = null, before = null;
 
-    function syncPaymentUI() {
-        const credit = creditRadio.checked;
-        tileCredit.classList.toggle('active', credit);
-        tileBank.classList.toggle('active', !credit);
-        panelCredit.classList.toggle('d-none', !credit);
-        panelBank.classList.toggle('d-none', credit);
-    }
-
-    [creditRadio, bankRadio].forEach(function (el) {
-        el.addEventListener('change', syncPaymentUI);
-    });
-    syncPaymentUI();
-
-    const cardIssuer = document.getElementById('cardIssuer');
-
-    function cardDigitLimit() {
-        return cardIssuer.value === 'amex' ? 15 : 16;
-    }
-
-    cardNumber.addEventListener('input', function () {
-        const max = cardDigitLimit();
-        let d = this.value.replace(/\D/g, '').slice(0, max);
-        this.value = d.replace(/(.{4})/g, '$1 ').trim();
-    });
-
-    cardIssuer.addEventListener('change', function () {
-        cardNumber.dispatchEvent(new Event('input'));
-    });
-
-    cardExpiry.addEventListener('input', function () {
-        let d = this.value.replace(/\D/g, '').slice(0, 4);
-        if (d.length >= 2) {
-            this.value = d.slice(0, 2) + '/' + d.slice(2);
-        } else {
-            this.value = d;
+        /* ---------- sheets: from the bottom on phones, in the middle on larger screens ---------- */
+        function open(id) {
+            if (openSheet) hide();
+            else opener = document.activeElement;
+            openSheet = $(id);
+            openSheet.classList.add('is-open');
+            openSheet.setAttribute('role', 'dialog');
+            openSheet.setAttribute('aria-modal', 'true');
+            openSheet.setAttribute('aria-labelledby', id + 'Title');
+            openSheet.scrollTop = 0;
+            dim.hidden = false;
+            document.documentElement.classList.add('gk-lock');
+            if (id === 'addressSheet') before = addressFields.map(function (f) { return $(f).value; });
+            openSheet.focus({ preventScroll: true });
         }
-    });
-
-    cardCvv.addEventListener('input', function () {
-        this.value = this.value.replace(/\D/g, '').slice(0, 4);
-    });
-
-    function clearCardErrors() {
-        [cardNumber, cardExpiry, cardCvv].forEach(function (el) {
-            el.classList.remove('is-invalid', 'is-invalid-field');
+        function hide() {
+            openSheet.classList.remove('is-open');
+            ['role', 'aria-modal', 'aria-labelledby'].forEach(function (a) { openSheet.removeAttribute(a); });
+            openSheet = null;
+        }
+        function close() {
+            if (!openSheet) return;
+            if (before) {
+                addressFields.forEach(function (f, i) { $(f).value = before[i]; fail(f, ''); });
+                before = null;
+            }
+            hide();
+            dim.hidden = true;
+            document.documentElement.classList.remove('gk-lock');
+            if (opener) opener.focus({ preventScroll: true });
+            show();
+        }
+        form.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-open], [data-close]');
+            if (!b) return;
+            if (b.dataset.open) open(b.dataset.open); else close();
         });
-    }
+        dim.addEventListener('click', close);
+        document.addEventListener('keydown', function (e) {
+            if (!openSheet) return;
+            if (e.key === 'Escape') { close(); return; }
+            if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); openSheet.querySelector('.gk-ok').click(); return; }
+            if (e.key !== 'Tab') return;
+            var items = Array.prototype.filter.call(openSheet.querySelectorAll('button, input, textarea'), function (x) { return x.offsetParent && !x.disabled; });
+            var first = items[0], last = items[items.length - 1], at = document.activeElement;
+            if (e.shiftKey && (at === first || at === openSheet)) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+        });
+        phone.addEventListener('change', close);
 
-    function validateCredit() {
-        clearCardErrors();
-        let ok = true;
-        const digits = cardNumber.value.replace(/\s/g, '');
-        const need = cardDigitLimit();
-        if (digits.length !== need || !/^\d+$/.test(digits)) {
-            cardNumber.classList.add('is-invalid', 'is-invalid-field');
-            ok = false;
+        /* ---------- checks ---------- */
+        function fail(id, text) {
+            var note = $(id + 'Err');
+            note.textContent = text;
+            note.hidden = !text;
+            $(id).setAttribute('aria-invalid', text ? 'true' : 'false');
+            return !text;
         }
-        const exp = cardExpiry.value;
-        if (!/^\d{2}\/\d{2}$/.test(exp)) {
-            cardExpiry.classList.add('is-invalid', 'is-invalid-field');
-            ok = false;
-        } else {
-            const mm = parseInt(exp.slice(0, 2), 10);
-            if (mm < 1 || mm > 12) {
-                cardExpiry.classList.add('is-invalid', 'is-invalid-field');
-                ok = false;
+        function run(checks) {
+            var first = null;
+            checks.forEach(function (c) { if (!fail(c[0], c[1]) && !first) first = $(c[0]); });
+            if (first) first.focus();
+            return !first;
+        }
+        function val(id) { return $(id).value.trim(); }
+        function addressReady() { return addressFields.every(val); }
+        function checkAddress() {
+            return run([
+                ['fullName', val('fullName') ? '' : 'Please enter the name.'],
+                ['phone', val('phone').replace(/\D/g, '').length >= 7 ? '' : 'Please enter a phone number.'],
+                ['address', val('address') ? '' : 'Please enter the address.']
+            ]);
+        }
+        function digits() { return $('cardNumber').value.replace(/\D/g, ''); }
+        function cardType() {
+            var d = digits();
+            if (/^3[47]/.test(d)) return 'amex';
+            if (/^4/.test(d)) return 'visa';
+            if (/^(5[1-5]|2[2-7])/.test(d)) return 'mastercard';
+            return '';
+        }
+        function cardProblems() {
+            var amex = cardType() === 'amex', m = /^(\d\d)\/(\d\d)$/.exec($('cardExpiry').value), expiry = '';
+            if (!m || +m[1] < 1 || +m[1] > 12) expiry = 'Use month / year, e.g. 08/28.';
+            else if (new Date(2000 + +m[2], +m[1], 1) <= new Date()) expiry = 'This card has expired.';
+            return [
+                ['cardNumber', digits().length === (amex ? 15 : 16) ? '' : 'Enter all ' + (amex ? 15 : 16) + ' digits.'],
+                ['cardName', val('cardName') ? '' : 'Enter the name on the card.'],
+                ['cardExpiry', expiry],
+                ['cardCvv', $('cardCvv').value.length === (amex ? 4 : 3) ? '' : 'Enter ' + (amex ? 4 : 3) + ' digits.']
+            ];
+        }
+        function cardReady() { return cardProblems().every(function (c) { return !c[1]; }); }
+
+        /* ---------- what is chosen now ---------- */
+        function choice() { return form.querySelector('[name="payChoice"]:checked'); }
+        function cardLabel() {
+            var names = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express' };
+            return (names[cardType()] || 'Card') + ' ending ' + digits().slice(-4);
+        }
+        function show() {
+            var c = choice(), isCard = !!c && c.value === 'card';
+            radios.forEach(function (r) { r.parentNode.classList.toggle('is-on', r.checked); });
+            form.classList.toggle('pays-by-card', isCard);
+            $('payName').textContent = c ? c.dataset.name : 'Choose how to pay';
+            $('payText').textContent = !c ? 'Card, eWallet or bank'
+                : isCard ? (cardReady() ? cardLabel() : 'Card details needed')
+                : c.value === 'tng' ? 'eWallet' : 'Online banking';
+            $('payChange').textContent = c ? 'Change' : 'Choose';
+            $('payChange').setAttribute('aria-label', c ? 'Change how to pay' : 'Choose how to pay');
+            form.querySelector('.gk-row-pay .gk-icon').innerHTML = (c || radios[0]).parentNode.querySelector('svg').outerHTML;
+            $('payOk').textContent = isCard ? 'Next: card details' : 'Done';
+            $('payOk').disabled = !c;
+            if (c) $('payErr').hidden = true;
+            $('cardCvv').placeholder = cardType() === 'amex' ? '4 digits' : '3 digits';
+
+            $('paymentMethod').value = isCard ? 'credit' : 'bank';
+            $('bankProvider').value = c && !isCard ? c.value : '';
+            $('cardIssuer').value = isCard ? cardType() : '';
+
+            if (!before) {
+                var ready = addressReady();
+                $('toName').textContent = ready ? val('fullName') : 'Add your address';
+                $('toText').textContent = ready ? val('phone') + '\n' + val('address') : 'Name, phone number and address';
+                block.querySelector('.gk-change').textContent = ready ? 'Change' : 'Add';
             }
         }
-        const cvv = cardCvv.value;
-        if (!/^\d{3,4}$/.test(cvv)) {
-            cardCvv.classList.add('is-invalid', 'is-invalid-field');
-            ok = false;
-        }
-        return ok;
-    }
+        radios.forEach(function (r) {
+            r.addEventListener('change', function () {
+                show();
+                if (r.value === 'card' && !phone.matches) $('cardSheet').scrollIntoView({ block: 'nearest' });
+            });
+        });
 
-    function openConfirmModal(e) {
-        e.preventDefault();
-        if (creditRadio.checked && !validateCredit()) {
-            return;
-        }
-        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-            const modalEl = document.getElementById('confirmModal');
-            let inst = bootstrap.Modal.getInstance(modalEl);
-            if (!inst) inst = new bootstrap.Modal(modalEl);
-            inst.show();
-        }
-    }
+        $('addressOk').addEventListener('click', function () {
+            if (!checkAddress()) return;
+            before = null;
+            close();
+        });
+        $('payOk').addEventListener('click', function () {
+            if (choice().value === 'card') open('cardSheet'); else close();
+        });
+        $('cardOk').addEventListener('click', function () { if (run(cardProblems())) close(); });
 
-    openConfirmButtons.forEach(function (btn) {
-        btn.addEventListener('click', openConfirmModal);
-    });
+        /* ---------- typing ---------- */
+        $('cardNumber').addEventListener('input', function () {
+            var d = digits(), amex = cardType() === 'amex';
+            d = d.slice(0, amex ? 15 : 16);
+            this.value = amex ? [d.slice(0, 4), d.slice(4, 10), d.slice(10)].filter(Boolean).join(' ') : (d.match(/.{1,4}/g) || []).join(' ');
+            show();
+        });
+        $('cardExpiry').addEventListener('input', function () {
+            var d = this.value.replace(/\D/g, '');
+            if (d.charAt(0) > '1') d = '0' + d;
+            d = d.slice(0, 4);
+            this.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+        });
+        $('cardCvv').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
+        form.addEventListener('input', function (e) {
+            if (e.target.id && $(e.target.id + 'Err')) fail(e.target.id, '');
+        });
 
-    form.addEventListener('submit', function (e) {
-        if (creditRadio.checked && !validateCredit()) {
-            e.preventDefault();
-            const modalEl = document.getElementById('confirmModal');
-            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                const inst = bootstrap.Modal.getInstance(modalEl);
-                if (inst) inst.hide();
+        /* ---------- order list on phones ---------- */
+        $('orderAll').addEventListener('click', function () {
+            var on = $('order').classList.toggle('is-open');
+            this.setAttribute('aria-expanded', on ? 'true' : 'false');
+            this.firstElementChild.textContent = on ? 'See less' : 'See all';
+        });
+
+        /* ---------- confirm: goes to whatever is still missing first ---------- */
+        $('confirmBtn').addEventListener('click', function () {
+            if (!addressReady()) {
+                if (phone.matches || !block.classList.contains('is-new')) open('addressSheet');
+                checkAddress();
+                return;
             }
+            if (block.classList.contains('is-new') && !phone.matches && !checkAddress()) return;
+            if (!choice()) {
+                if (phone.matches) open('paySheet');
+                else { $('payErr').hidden = false; radios[0].focus(); }
+                return;
+            }
+            if (choice().value === 'card' && !cardReady()) {
+                if (phone.matches) open('cardSheet');
+                run(cardProblems());
+                return;
+            }
+            show();
+            $('checkTo').textContent = val('fullName') + ', ' + val('phone') + '\n' + val('address');
+            $('checkPay').textContent = choice().value === 'card' ? cardLabel() : choice().dataset.name;
+            open('confirmSheet');
+        });
+        function send(url) {
+            $('submitBtn').disabled = $('laterBtn').disabled = true;
+            form.action = url;
+            form.submit();
         }
-    });
-})();
+        form.addEventListener('submit', function (e) { e.preventDefault(); });
+        $('submitBtn').addEventListener('click', function () { send('/ganma/checkout/submit'); });
+        $('laterBtn').addEventListener('click', function () { send('/ganma/orderPayment/pending'); });
+
+        window.addEventListener('pageshow', function (e) { if (e.persisted) window.location.reload(); else show(); });
+        show();
+    })();
 </script>
-
 </body>
 </html>
