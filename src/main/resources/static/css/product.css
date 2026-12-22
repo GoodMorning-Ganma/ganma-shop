@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Product detail page (product.html). Uses the tokens and buttons of app.css.
+   One panel: picture on the left edge to edge, text on the right, and the
+   price + quantity + Add to cart always together in a bar at the bottom.
+   ========================================================================== */
+.gp-page { --gp-pad: clamp(26px, 2.8vw, 54px); min-height: 100vh; display: flex; flex-direction: column; gap: 24px; padding: 0 clamp(12px, 2vw, 40px) 24px; }
+
+/* ---------- Top bar: .h-top / .h-bar / .h-nav come from home.css ---------- */
+.gp-page .h-top { position: static; flex: none; }
+.gp-page .h-nav { margin-left: auto; }
+.gp-back { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px 0 14px; border-radius: 24px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(88, 80, 200, 0.2); color: var(--g-text) !important; font-size: 17px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.gp-back:hover { background: #DDE2FB; color: #3F47C4 !important; box-shadow: inset 0 0 0 2px #7A83E6; }
+.gp-back svg { width: 20px; height: 20px; }
+.gp-badge { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--g-brand-gradient); color: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.gp-icon-btn { display: none; }
+
+/* ---------- Panel ---------- */
+.gp-product { flex: 1 0 auto; display: grid; grid-template-columns: min(47%, calc(100vh - 156px)) minmax(0, 1fr); max-height: none; border-radius: 34px; overflow: hidden; background: rgba(255, 255, 255, 0.76); border: 1px solid #FFFFFF; box-shadow: 0 30px 70px rgba(75, 60, 150, 0.16); }
+.gp-media { position: relative; min-width: 0; min-height: 420px; overflow: hidden; background: #FFFFFF; }
+.gp-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* bottom corner: the posters carry the brand logo in the top one */
+.gp-fav { position: absolute; bottom: 20px; right: 20px; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #FFFFFF; color: var(--g-link); box-shadow: 0 6px 18px rgba(30, 40, 60, 0.18); cursor: pointer; }
+.gp-fav:hover { box-shadow: 0 0 0 3px #7A83E6, 0 6px 18px rgba(30, 40, 60, 0.18); }
+.gp-fav svg { width: 26px; height: 26px; fill: none; }
+.gp-fav[aria-pressed="true"] svg { fill: currentColor; }
+
+.gp-info { min-width: 0; display: flex; flex-direction: column; }
+.gp-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 1.4vw, 34px); padding: var(--gp-pad) var(--gp-pad) 28px; }
+.gp-chip { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(91, 95, 214, 0.13); color: var(--g-link) !important; font-size: 16px; font-weight: 600; text-decoration: none; }
+.gp-chip:hover { box-shadow: inset 0 0 0 2px #7A83E6; }
+.gp-title { margin: 14px 0 0; font-size: clamp(40px, 3.4vw, 84px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.gp-price { margin: 0; font-size: clamp(38px, 2.5vw, 46px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+.gp-price small { margin-right: 7px; font-size: 21px; font-weight: 600; letter-spacing: 0; color: var(--g-text-muted); }
+.gp-head .gp-price { display: none; }
+
+/* description or ingredients */
+.gp-h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; }
+.gp-more { display: none; }
+.gp-text { margin: 8px 0 0; font-size: clamp(17px, 1.1vw, 26px); line-height: 1.62; color: var(--g-text-soft); white-space: pre-line; text-wrap: pretty; }
+.gp-grains { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.gp-grains li { padding: 7px 16px; border-radius: 999px; background: #EEF0FD; font-size: clamp(16px, 1vw, 23px); font-weight: 500; white-space: nowrap; }
+
+.gp-perks { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 17px; font-weight: 500; }
+.gp-perks li { display: flex; align-items: center; gap: 10px; }
+.gp-perks svg { width: 24px; height: 24px; flex-shrink: 0; color: var(--g-focus); }
+
+/* no description: a larger name fills the space */
+.gp-plain .gp-title { font-size: clamp(44px, 4.4vw, 84px); }
+
+/* ---------- Buy bar ---------- */
+.gp-dock { flex: none; display: flex; align-items: center; gap: clamp(12px, 1.5vw, 22px); margin: 0; padding: 24px var(--gp-pad); background: linear-gradient(90deg, #E6EBFD, #ECE4FB); }
+.gp-dock .gp-price { padding-right: 8px; }
+.gp-qty { flex: none; display: flex; align-items: center; height: 64px; padding: 0 5px; border-radius: 18px; background: #FFFFFF; border: 2px solid var(--g-input-border); }
+.gp-qty:focus-within { border-color: var(--g-focus); box-shadow: 0 0 0 4px var(--g-focus-ring); }
+.gp-qty button { width: 50px; height: 50px; padding: 0; border: 0; border-radius: 13px; background: var(--g-tint); color: var(--g-link); font: inherit; font-size: 26px; font-weight: 600; line-height: 1; cursor: pointer; }
+.gp-qty button:hover { background: rgba(91, 95, 214, 0.24); }
+.gp-qty button:disabled { color: #9AA0B8; background: rgba(91, 95, 214, 0.06); cursor: not-allowed; }
+.gp-qty input { width: 56px; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; text-align: center; font: inherit; font-size: 21px; font-weight: 600; color: var(--g-text); -moz-appearance: textfield; appearance: textfield; }
+.gp-qty input::-webkit-outer-spin-button, .gp-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+/* the total appears as a second line, so the bar never changes size */
+.gp-add { flex: 1; min-width: 0; height: 66px; min-height: 66px; padding: 0 12px; border-radius: 18px; flex-wrap: wrap; align-content: center; gap: 0 10px; line-height: 1.25; white-space: nowrap; }
+.gp-add svg { width: 24px; height: 24px; flex-shrink: 0; }
+.gp-sum { flex-basis: 100%; text-align: center; font-size: 16px; font-weight: 500; }
+
+/* small message beside the heart after saving / removing a favourite */
+.gp-note { position: absolute; right: 88px; bottom: 20px; z-index: 2; display: flex; align-items: center; min-height: 56px; max-width: calc(100% - 108px); padding: 8px 22px; border-radius: 28px; background: #FFFFFF; color: var(--g-text); font-size: 17px; font-weight: 600; line-height: 1.3; box-shadow: 0 6px 18px rgba(30, 40, 60, 0.18); opacity: 0; visibility: hidden; transform: translateX(14px); pointer-events: none; transition: opacity .2s, transform .2s, visibility .2s; }
+.gp-note.is-shown { opacity: 1; visibility: visible; transform: none; }
+.gp-note[data-kind="saved"] { background: var(--g-brand-gradient); color: #FFFFFF; }
+.gp-note[data-kind="error"] { color: var(--g-error); }
+
+/* short desktop windows */
+@media (min-width: 992px) and (max-height: 760px) {
+  .gp-page { gap: 14px; padding-bottom: 14px; }
+  .gp-product { grid-template-columns: min(47%, calc(100vh - 134px)) minmax(0, 1fr); }
+  .gp-body { gap: 14px; padding-top: 24px; padding-bottom: 16px; }
+  .gp-title { margin-top: 8px; font-size: 40px; }
+  .gp-text { margin-top: 4px; font-size: 16px; line-height: 1.5; }
+  .gp-grains { gap: 7px; margin-top: 10px; }
+  .gp-grains li { padding: 4px 13px; }
+  .gp-dock { padding-top: 14px; padding-bottom: 14px; }
+}
+
+/* tablets: picture on top, shown whole on a soft blurred copy of itself */
+@media (max-width: 991.98px) {
+  .gp-product { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(300px, 1fr) auto; }
+  .gp-media { min-height: 0; }
+  .gp-media::before { content: ""; position: absolute; inset: -40px; background: var(--gp-pic) center / cover; filter: blur(28px); }
+  .gp-media img { object-fit: contain; }
+  .gp-body { gap: 16px; padding-top: 26px; padding-bottom: 22px; }
+  .gp-title { margin-top: 10px; }
+}
+
+/* phones: picture edge to edge, sheet with the text over its lower edge,
+   buy bar fixed at the bottom */
+@media (max-width: 767.98px) {
+  .gp-page { gap: 0; padding: 0 0 calc(88px + env(safe-area-inset-bottom)); min-height: 100svh; }
+  .gp-page .h-top { padding: 0 16px; }
+  .gp-page .h-bar { height: 68px; }
+  .gp-back { display: none; }
+  .gp-icon-btn { position: relative; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.88); color: var(--g-text) !important; }
+  .gp-icon-btn svg { width: 24px; height: 24px; }
+  .gp-icon-btn .gp-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; font-size: 13px; }
+
+  .gp-product { display: flex; flex-direction: column; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  .gp-media { flex: none; height: clamp(180px, calc(100svh - 448px), 100vw); }
+  .gp-media img { object-fit: cover; }
+  .gp-plain .gp-media { height: clamp(200px, calc(100svh - 340px), 100vw); }
+  .gp-fav { right: 14px; bottom: 40px; width: 50px; height: 50px; }
+
+  .gp-info { flex: 1; position: relative; margin-top: -28px; border-radius: 28px 28px 0 0; background: #F7F6FE; }
+  .gp-body { justify-content: flex-start; gap: 14px; padding: 20px 16px 14px; }
+  .gp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .gp-head .gp-price { display: block; font-size: 30px; line-height: 1.15; }
+  .gp-price small { font-size: 18px; margin-right: 5px; }
+  .gp-chip { padding: 4px 12px; font-size: 15px; }
+  .gp-title, .gp-plain .gp-title { margin-top: 8px; font-size: 30px; line-height: 1.15; }
+
+  .gp-about { position: relative; padding: 13px 16px 14px; border-radius: 18px; background: #FFFFFF; }
+  .gp-h2 { font-size: 18px; }
+  .gp-text { margin-top: 4px; font-size: 16px; line-height: 1.5; }
+  .gp-grains { gap: 7px; margin-top: 8px; }
+  .gp-grains li { padding: 4px 12px; font-size: 15px; }
+  .gp-about.can-fold .gp-more { position: absolute; inset: 0 0 auto; height: 48px; padding: 0 16px; border: 0; border-radius: 18px; background: none; color: var(--g-link); display: flex; align-items: center; justify-content: flex-end; gap: 6px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .gp-more svg { width: 20px; height: 20px; transform: rotate(180deg); }
+  .gp-about.is-folded .gp-more svg { transform: none; }
+  .gp-about.is-folded .gp-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .gp-about.is-folded .gp-grains { max-height: 71px; overflow: hidden; }
+
+  .gp-perks { gap: 8px 16px; font-size: 15px; }
+  .gp-perks li { gap: 6px; }
+  .gp-perks svg { width: 20px; height: 20px; }
+
+  .gp-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; gap: 10px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.96); box-shadow: 0 -10px 28px rgba(30, 40, 60, 0.09); }
+  .gp-dock .gp-price { display: none; }
+  .gp-qty { height: 60px; }
+  .gp-qty button { width: 44px; height: 48px; }
+  .gp-qty input { width: 38px; font-size: 20px; }
+  .gp-add { height: 60px; min-height: 60px; padding: 0 8px; font-size: 18px; column-gap: 8px; }
+  .gp-sum { font-size: 15px; }
+  .gp-note { right: 74px; bottom: 40px; min-height: 50px; max-width: calc(100% - 90px); padding: 6px 18px; font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-note { transition: none; }
+}
+
+/* narrow desktop windows: give the button the room of its icon */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .gp-add svg { display: none; }
+  .gp-dock .gp-price { font-size: 32px; padding-right: 0; }
+  .gp-qty button { width: 44px; }
+  .gp-qty input { width: 40px; }
+}

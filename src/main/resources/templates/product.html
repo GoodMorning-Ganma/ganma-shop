@@ -8,6 +8,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <!-- top bar styles are shared with the home page -->
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
+    <link rel="stylesheet" th:href="@{/css/product.css}" href="/css/product.css">
 </head>
 <body class="g-body">
 <div class="g-wallpaper" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -18,146 +21,123 @@
               hasText=${desc != null and !#strings.isEmpty(#strings.trim(desc)) and #strings.trim(desc) != '-'}">
 
     <!-- Top bar -->
-    <header class="gp-top">
-        <a class="gp-icon-btn" href="/ganma/index" onclick="return goBack(event)" aria-label="Back to shop">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <a class="g-brand" href="/ganma/index">
-            <span class="g-brand-icon" aria-hidden="true">G</span>
-            <span class="g-brand-name">Ganma</span>
-        </a>
-        <nav class="gp-nav" aria-label="Main">
-            <a class="gp-nav-link" href="/admin/index" th:if="${isAdminUser}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-                <span>管理后台</span>
+    <header class="h-top">
+        <div class="h-bar g-glass">
+            <a class="gp-icon-btn" href="/ganma/index" onclick="return goBack(event)" aria-label="Back to shop">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </a>
-            <a class="gp-nav-link" href="/ganma/favourite">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-                <span>Favourites</span>
+            <a class="h-brand" href="/ganma/index" aria-label="Ganma home"><span class="h-logo">G</span>Ganma</a>
+            <a class="gp-back" href="/ganma/index" onclick="return goBack(event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                Back to shop
             </a>
-            <a class="gp-nav-link" href="/ganma/account">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-                <span>Account</span>
-            </a>
-            <a class="gp-nav-link gp-nav-cart" href="/ganma/cart">
+            <nav class="h-nav h-d" aria-label="Main">
+                <a class="h-nv" href="/ganma/favourite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Favourites</span>
+                </a>
+                <a class="h-nv" href="/ganma/cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg><span>Cart</span><b class="gp-badge" th:if="${cartCount > 0}" th:text="${cartCount}" th:attr="aria-label=${cartCount} + ' items'">0</b>
+                </a>
+                <a class="h-nv" href="/ganma/account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span>
+                </a>
+                <a class="h-nv" th:if="${isAdminUser}" href="/admin/index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg><span>管理后台</span>
+                </a>
+                <a class="h-nv out" href="/auth/logout">Logout</a>
+            </nav>
+            <a class="gp-icon-btn" href="/ganma/cart"
+               th:attr="aria-label='Cart, ' + ${cartCount} + ' items'" aria-label="Cart">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/></svg>
-                <span>Cart</span>
-                <span class="gp-badge" th:if="${cartCount > 0}" th:text="${cartCount}"
-                      th:attr="aria-label=${cartCount} + ' items'">0</span>
+                <span class="gp-badge" th:if="${cartCount > 0}" th:text="${cartCount}" aria-hidden="true">0</span>
             </a>
-        </nav>
-        <a class="gp-icon-btn" href="/ganma/cart"
-           th:attr="aria-label='Cart, ' + ${cartCount} + ' items'" aria-label="Cart">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/></svg>
-            <span class="gp-badge" th:if="${cartCount > 0}" th:text="${cartCount}" aria-hidden="true">0</span>
-        </a>
+        </div>
     </header>
 
-    <!-- Back + breadcrumb -->
-    <div class="gp-crumbs">
-        <a class="g-pill" href="/ganma/index" onclick="return goBack(event)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-            Back to shop
-        </a>
-        <p class="gp-crumb-path">
-            <a href="/ganma/index">Shop</a>
-            <th:block th:if="${categoryName}"> / <a th:href="@{/ganma/index(category=${product.categoryId})}" th:text="${categoryName}">Category</a></th:block>
-            / <strong th:text="${product.name}">Product</strong>
-        </p>
-    </div>
-
     <!-- Product -->
-    <main class="gp-product">
-        <div class="gp-media">
+    <main class="gp-product" th:classappend="${!hasGrains and !hasText} ? 'gp-plain'">
+        <div class="gp-media" th:style="|--gp-pic:url('@{/images/{f}(f=${product.imageName})}')|">
             <img th:src="@{'/images/' + ${product.imageName}}" th:alt="${product.name}" alt="Product image">
-            <button type="button" class="gp-fav gp-fav-on-image"
+            <button type="button" class="gp-fav"
                     th:attr="aria-pressed=${isFavourite ? 'true' : 'false'},data-product-id=${product.id}"
                     aria-label="Save to favourites">
                 <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
             </button>
+            <!-- answer to the heart, shown right beside it -->
+            <div class="gp-note" id="favToast" role="status" aria-live="polite"></div>
         </div>
 
         <section class="gp-info" aria-labelledby="productName">
-            <a class="gp-chip" th:if="${categoryName}" th:text="${categoryName}"
-               th:href="@{/ganma/index(category=${product.categoryId})}">Category</a>
-            <div>
-                <h1 class="gp-title" id="productName" th:text="${product.name}">Product</h1>
-                <p class="gp-lead" th:if="${hasGrains}" th:text="${#strings.substringBefore(desc, ':')}">18 Types of Whole Grains</p>
-            </div>
-            <p class="gp-price">
-                <span class="gp-price-cur">RM</span>
-                <span class="gp-price-num" th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span>
-            </p>
-
-            <form class="gp-buy-form" action="/ganma/cart/add" method="post">
-                <input type="hidden" name="productId" th:value="${product.id}">
-                <label class="gp-buy-label" for="quantity">Quantity</label>
-                <div class="gp-buy-row">
-                    <div class="gp-qty">
-                        <button type="button" id="qtyDown" aria-label="Decrease quantity">−</button>
-                        <input type="number" name="quantity" id="quantity" value="1" min="1" max="99" inputmode="numeric">
-                        <button type="button" id="qtyUp" aria-label="Increase quantity">+</button>
+            <div class="gp-body">
+                <div class="gp-head">
+                    <div>
+                        <a class="gp-chip" th:if="${categoryName}" th:text="${categoryName}"
+                           th:href="@{/ganma/index(category=${product.categoryId})}">Category</a>
+                        <h1 class="gp-title" id="productName" th:text="${product.name}">Product</h1>
                     </div>
-                    <button type="submit" class="g-btn g-btn-primary gp-add">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/></svg>
-                        <span>Add to cart</span>
-                        <span class="gp-add-total" aria-hidden="true">RM <span class="js-total">0.00</span></span>
-                    </button>
-                    <button type="button" class="gp-fav"
-                            th:attr="aria-pressed=${isFavourite ? 'true' : 'false'},data-product-id=${product.id}"
-                            aria-label="Save to favourites">
-                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-                    </button>
+                    <!-- phones: price beside the name (the bar at the bottom has no room for it) -->
+                    <p class="gp-price"><small>RM</small><span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span></p>
                 </div>
-                <p class="gp-total" aria-live="polite">Total <strong>RM <span class="js-total">0.00</span></strong></p>
-            </form>
 
-            <ul class="gp-perks">
-                <li>
-                    <span class="g-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span>
-                    Free shipping
-                </li>
-                <li>
-                    <span class="g-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-                    Safe and secure checkout
-                </li>
-            </ul>
+                <!-- Ingredients (descriptions written as "N Types of Whole Grains: a, b, c") -->
+                <div class="gp-about" th:if="${hasGrains}">
+                    <h2 class="gp-h2" th:text="${#strings.substringBefore(desc, ':')}">18 Types of Whole Grains</h2>
+                    <button type="button" class="gp-more" aria-expanded="true"><span>Less</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    <ul class="gp-grains">
+                        <li th:each="grain : ${#strings.arraySplit(#strings.trim(#strings.substringAfter(desc, ':')), ',')}"
+                            th:if="${!#strings.isEmpty(#strings.trim(grain))}"
+                            th:text="${#strings.trim(grain)}">Grain</li>
+                    </ul>
+                </div>
 
-            <!-- Ingredients (descriptions written as "N Types of Whole Grains: a, b, c") -->
-            <details class="gp-panel gp-fold" id="insidePanel" th:if="${hasGrains}">
-                <summary class="gp-h2" id="insideTitle">What’s inside<span class="gp-fold-hint" aria-hidden="true"></span></summary>
-                <ul class="gp-grains">
-                    <li th:each="grain : ${#strings.arraySplit(#strings.trim(#strings.substringAfter(desc, ':')), ',')}"
-                        th:if="${!#strings.isEmpty(#strings.trim(grain))}"
-                        th:text="${#strings.trim(grain)}">Grain</li>
+                <!-- Any other description -->
+                <div class="gp-about" th:if="${!hasGrains and hasText}">
+                    <h2 class="gp-h2">About this product</h2>
+                    <button type="button" class="gp-more" aria-expanded="true"><span>Less</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    <p class="gp-text" th:text="${desc}">Description</p>
+                </div>
+
+                <ul class="gp-perks">
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Free shipping</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>Safe and secure checkout</li>
                 </ul>
-            </details>
+            </div>
 
-            <!-- Any other description -->
-            <details class="gp-panel gp-fold" id="insidePanel" th:if="${!hasGrains and hasText}">
-                <summary class="gp-h2" id="aboutTitle">About this product<span class="gp-fold-hint" aria-hidden="true"></span></summary>
-                <p class="gp-text" th:text="${desc}">Description</p>
-            </details>
+            <form class="gp-dock" action="/ganma/cart/add" method="post">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <p class="gp-price"><small>RM</small><span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span></p>
+                <div class="gp-qty">
+                    <button type="button" id="qtyDown" aria-label="Decrease quantity">−</button>
+                    <input type="number" name="quantity" id="quantity" value="1" min="1" max="99" inputmode="numeric" aria-label="Quantity">
+                    <button type="button" id="qtyUp" aria-label="Increase quantity">+</button>
+                </div>
+                <button type="submit" class="g-btn g-btn-primary gp-add">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/></svg>
+                    <span>Add to cart</span>
+                    <span class="gp-sum" id="sum" hidden></span>
+                </button>
+            </form>
         </section>
     </main>
 
 </div>
 
-<div class="gp-toast" id="favToast" role="status" aria-live="polite"></div>
-
 <script>
-    // "What's inside" opens by itself only when it still fits on the screen
+    // phones: long text starts folded to a few lines; the header row opens and closes it
     (function () {
-        var d = document.getElementById('insidePanel');
-        if (!d) return;
-        function fit() {
-            if (!window.matchMedia('(min-width: 768px)').matches) return;
-            d.open = true;
-            // open only if everything still fits on one screen
-            if (document.documentElement.scrollHeight > window.innerHeight + 12) d.open = false;
+        var box = document.querySelector('.gp-about');
+        if (!box || !window.matchMedia('(max-width: 767.98px)').matches) return;
+        var btn = box.querySelector('.gp-more');
+        var text = box.querySelector('.gp-text, .gp-grains');
+        function fold(on) {
+            box.classList.toggle('is-folded', on);
+            btn.setAttribute('aria-expanded', on ? 'false' : 'true');
+            btn.firstElementChild.textContent = on ? 'More' : 'Less';
         }
-        fit();
-        window.addEventListener('load', fit);
+        fold(true);
+        if (text.scrollHeight <= text.clientHeight + 2) { fold(false); return; }
+        box.classList.add('can-fold');
+        btn.addEventListener('click', function () { fold(!box.classList.contains('is-folded')); });
     })();
 </script>
 
@@ -166,7 +146,7 @@
         var price = /*[[${product.price}]]*/ 0;
         var qty = document.getElementById('quantity');
         var down = document.getElementById('qtyDown');
-        var totals = document.querySelectorAll('.js-total');
+        var sum = document.getElementById('sum');
 
         function clamp(n) {
             n = parseInt(n, 10);
@@ -175,8 +155,8 @@
         }
         function refresh() {
             var n = clamp(qty.value);
-            var total = (price * n).toFixed(2);
-            totals.forEach(function (el) { el.textContent = total; });
+            sum.hidden = n <= 1;
+            sum.textContent = 'RM ' + (price * n).toFixed(2);
             down.disabled = n <= 1;
         }
         down.addEventListener('click', function () { qty.value = clamp(qty.value) - 1 || 1; refresh(); });
@@ -185,11 +165,12 @@
         qty.addEventListener('change', function () { qty.value = clamp(qty.value); refresh(); });
         refresh();
 
-        /* favourites: both heart buttons (desktop row, phone picture) stay in step */
+        /* favourites */
         var toast = document.getElementById('favToast');
         var toastTimer;
-        function showToast(text) {
+        function showToast(text, kind) {
             toast.textContent = text;
+            toast.setAttribute('data-kind', kind || '');
             toast.classList.add('is-shown');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(function () { toast.classList.remove('is-shown'); }, 2400);
@@ -212,17 +193,17 @@
                     .then(function (r) { return r.text(); })
                     .then(function (msg) {
                         if (on) {
-                            if (msg === 'SUCCESS') { setFav(false); showToast('Removed from favourites'); }
+                            if (msg === 'SUCCESS') { setFav(false); showToast('Removed from favourites', 'removed'); }
                             else if (msg === 'NOT_LOGGED_IN') { window.location.href = '/auth/login'; }
-                            else { showToast('Could not update favourites. Please try again.'); }
+                            else { showToast('Could not update favourites. Please try again.', 'error'); }
                         } else if (msg.indexOf('Login') !== -1) {
                             window.location.href = '/auth/login';
                         } else {
                             setFav(true);
-                            showToast('Saved to favourites');
+                            showToast('Saved to favourites', 'saved');
                         }
                     })
-                    .catch(function () { showToast('Could not update favourites. Please try again.'); })
+                    .catch(function () { showToast('Could not update favourites. Please try again.', 'error'); })
                     .finally(function () { favButtons.forEach(function (b) { b.disabled = false; }); });
             });
         });
