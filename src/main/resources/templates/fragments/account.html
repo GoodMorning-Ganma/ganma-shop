@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Pieces shared by the account pages: account, favourite, order, orderPayment, orderHistory -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' · Ganma'">Account · Ganma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <!-- top bar and phone menu are shared with the home page -->
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
+    <!-- page frame and back button are shared with the product page -->
+    <link rel="stylesheet" th:href="@{/css/product.css}" href="/css/product.css">
+    <link rel="stylesheet" th:href="@{/css/account.css}" href="/css/account.css">
+</head>
+<body>
+
+<!-- Top bar. On phones Back goes to phoneBack -->
+<header class="h-top" th:fragment="top(current, phoneBack)">
+    <div class="h-bar g-glass">
+        <a class="h-brand" href="/ganma/index" aria-label="Ganma home"><span class="h-logo">G</span>Ganma</a>
+        <a class="gp-back gu-back-d" href="/ganma/index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Back to shop</span></a>
+        <a class="gp-back gu-back-m" th:href="${phoneBack}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Back</span></a>
+        <nav class="h-nav h-d" aria-label="Main">
+            <a class="h-nv" href="/ganma/favourite" th:attr="aria-current=${current == 'favourite' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Favourites</span></a>
+            <a class="h-nv" href="/ganma/cart" th:attr="aria-current=${current == 'cart' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg><span>Cart</span></a>
+            <a class="h-nv" href="/ganma/account" th:attr="aria-current=${current == 'account' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></a>
+            <a class="h-nv" th:if="${isAdminUser}" href="/admin/index" th:attr="aria-current=${current == 'admin' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg><span>管理后台</span></a>
+            <a class="h-nv out" href="/auth/logout">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<!-- Phone bottom menu, same as the home page -->
+<nav class="h-tab h-m g-glass" aria-label="Main" th:fragment="tabbar(current)">
+    <a href="/ganma/index" th:classappend="${current == 'home' ? 'on' : ''}" th:attr="aria-current=${current == 'home' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>Home</a>
+    <a href="/ganma/favourite" th:classappend="${current == 'favourite' ? 'on' : ''}" th:attr="aria-current=${current == 'favourite' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg>Favourites</a>
+    <a href="/ganma/cart" th:classappend="${current == 'cart' ? 'on' : ''}" th:attr="aria-current=${current == 'cart' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg>Cart</a>
+    <a href="/ganma/account" th:classappend="${current == 'account' ? 'on' : ''}" th:attr="aria-current=${current == 'account' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a>
+</nav>
+
+<!-- Who is logged in, and the account menu -->
+<aside class="gu-me" th:fragment="me(active)" th:with="u=${user != null ? user : session.loggedInUser}">
+    <div class="gu-card">
+        <h1 th:text="${#strings.isEmpty(#strings.trim(u.name)) ? u.username : u.name}">Name</h1>
+        <div class="gu-info">
+            <div th:unless="${#strings.isEmpty(u.username)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span th:text="'Username: ' + ${u.username}">username</span></div>
+            <div th:unless="${#strings.isEmpty(u.phone)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><span th:text="${u.phone}">phone</span></div>
+            <div th:unless="${#strings.isEmpty(u.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span th:text="${u.email}">email</span></div>
+            <div th:unless="${#strings.isEmpty(u.address)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span th:text="${u.address}">address</span></div>
+        </div>
+        <a class="gu-edit" href="/ganma/account#edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>Edit profile</a>
+    </div>
+    <nav class="gu-menu" aria-label="Account">
+        <a href="/ganma/account" th:classappend="${active == 'overview' ? 'on' : ''}" th:attr="aria-current=${active == 'overview' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Overview</a>
+        <a href="/ganma/order" th:classappend="${active == 'orders' ? 'on' : ''}" th:attr="aria-current=${active == 'orders' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4ZM4 7l8 4 8-4M12 11v10"/></svg>My orders</a>
+        <a href="/ganma/favourite" th:classappend="${active == 'favourites' ? 'on' : ''}" th:attr="aria-current=${active == 'favourites' ? 'page' : null}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg>Favourites</a>
+    </nav>
+</aside>
+
+<!-- Ordered / Paid / Delivered -->
+<ol class="gu-steps" th:fragment="steps(status)">
+    <li class="is-done"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>Ordered</li>
+    <li th:classappend="${status != 'Pending' ? 'is-done' : ''}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>Paid</li>
+    <li th:classappend="${status == 'Delivered' ? 'is-done' : ''}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>Delivered</li>
+</ol>
+
+<!-- My orders: one card per checkout (products ordered in the same minute belong together) -->
+<section class="gu-page" th:fragment="orders(status)">
+    <div class="gu-head">
+        <h2 class="gu-title">My orders</h2>
+        <nav class="gu-tabs" aria-label="Orders">
+            <a href="/ganma/orderPayment" th:classappend="${status == 'Pending' ? 'on' : ''}" th:attr="aria-current=${status == 'Pending' ? 'page' : null}">To pay</a>
+            <a href="/ganma/order" th:classappend="${status == 'Paid' ? 'on' : ''}" th:attr="aria-current=${status == 'Paid' ? 'page' : null}">Paid</a>
+            <a href="/ganma/orderHistory" th:classappend="${status == 'Delivered' ? 'on' : ''}" th:attr="aria-current=${status == 'Delivered' ? 'page' : null}">Delivered</a>
+        </nav>
+        <p class="gu-note" role="status" th:if="${success != null}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span th:text="${success}">Order completed!</span></p>
+        <p class="gu-note is-error" role="alert" id="orderError" th:attr="hidden=${error == null ? 'hidden' : null}"><span th:text="${error}">Error</span></p>
+    </div>
+
+    <div class="gu-empty" th:if="${orders == null or orders.isEmpty()}">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4ZM4 7l8 4 8-4M12 11v10"/></svg></span>
+        <h3 th:text="${status == 'Pending' ? 'Nothing to pay' : (status == 'Paid' ? 'No paid orders waiting' : 'No delivered orders yet')}">No orders</h3>
+        <p th:text="${status == 'Pending' ? 'Orders you save to pay later will show up here.' : (status == 'Paid' ? 'After you pay, your order shows up here until it is delivered.' : 'Orders you have received will show up here.')}">Text</p>
+        <a class="g-btn g-btn-primary" href="/ganma/index">Continue shopping</a>
+    </div>
+
+    <div class="gu-list" id="orderList" th:unless="${orders == null or orders.isEmpty()}">
+        <th:block th:each="first, at : ${orders}" th:with="minute=${#dates.format(first.order.createTime, 'yyyyMMddHHmm')}">
+        <details class="gu-order" name="order" th:if="${at.first or #dates.format(orders[at.index - 1].order.createTime, 'yyyyMMddHHmm') != minute}"
+                 th:attr="open=${at.first ? 'open' : null},data-time=${minute},data-status=${status}">
+            <summary>
+                <div><h3 th:text="${#dates.format(first.order.createTime, 'd MMM yyyy')}">1 Jan 2026</h3><p data-count>1 product</p></div>
+                <span class="gu-thumbs" data-thumbs aria-hidden="true"></span>
+                <b data-total>RM 0.00</b>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="gu-body">
+                <ul class="gu-items">
+                    <th:block th:each="item : ${orders}">
+                    <li th:if="${#dates.format(item.order.createTime, 'yyyyMMddHHmm') == minute}"
+                        th:with="has=${item.product != null and item.product.id != null}"
+                        th:attr="data-product=${item.order.productId},data-quantity=${item.order.quantity},data-sum=${item.order.price * item.order.quantity}">
+                        <img th:if="${has and item.product.imageName != null}" th:src="@{'/images/' + ${item.product.imageName.split(',')[0]}}" alt="">
+                        <div>
+                            <h4 th:text="${has ? item.product.name : 'Product no longer sold'}">Product</h4>
+                            <p th:text="'RM ' + ${#numbers.formatDecimal(item.order.price, 1, 2)} + ' × ' + ${item.order.quantity}">RM 0.00 × 1</p>
+                        </div>
+                        <b th:text="'RM ' + ${#numbers.formatDecimal(item.order.price * item.order.quantity, 1, 2)}">RM 0.00</b>
+                        <form th:if="${status == 'Delivered' and has}" method="post" th:action="@{/ganma/cart/add}">
+                            <input type="hidden" name="productId" th:value="${item.product.id}">
+                            <input type="hidden" name="quantity" th:value="${item.order.quantity}">
+                            <button type="submit" class="gu-small" th:attr="aria-label='Buy again: ' + ${item.product.name}">Buy again</button>
+                        </form>
+                    </li>
+                    </th:block>
+                </ul>
+                <div class="gu-side">
+                    <ol th:replace="~{:: steps(${status})}"></ol>
+                    <div class="gu-to" th:if="${status != 'Pending' and first.user != null}">
+                        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>
+                        <div>
+                            <span th:text="${status == 'Delivered' ? 'Delivered to' : 'Delivering to'}">Delivering to</span>
+                            <b th:text="${first.user.username} + (${#strings.isEmpty(first.user.phone)} ? '' : ' · ' + ${first.user.phone})">Name</b>
+                            <p th:text="${first.user.address}">Address</p>
+                        </div>
+                    </div>
+                    <button type="button" class="g-btn g-btn-primary gu-pay" th:if="${status == 'Pending'}" data-pay>Pay now</button>
+                </div>
+                <p class="gu-small-print">Products only. Delivery is not included.</p>
+            </div>
+        </details>
+        </th:block>
+    </div>
+
+    <script>
+        (function () {
+            var list = document.getElementById('orderList');
+            if (!list) return;
+            var money = function (n) { return 'RM ' + n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+            /* number of products, pictures and total of each order */
+            list.querySelectorAll('.gu-order').forEach(function (order) {
+                var rows = order.querySelectorAll('.gu-items li'), sum = 0, thumbs = order.querySelector('[data-thumbs]');
+                rows.forEach(function (row) {
+                    sum += Number(row.dataset.sum) || 0;
+                    var img = row.querySelector('img');
+                    if (img && thumbs.children.length < 4) thumbs.appendChild(img.cloneNode());
+                });
+                order.querySelector('[data-total]').textContent = money(sum);
+                order.querySelector('[data-count]').textContent = rows.length + (rows.length === 1 ? ' product' : ' products');
+            });
+
+            /* browsers without details[name]: still only one order open */
+            list.addEventListener('toggle', function (e) {
+                if (e.target.open) list.querySelectorAll('.gu-order[open]').forEach(function (o) { if (o !== e.target) o.open = false; });
+            }, true);
+
+            /* Pay now. Checkout reads its products from the cart, but products of an unpaid order
+               may no longer be there: put them back with the ordered quantity first. */
+            var post = function (url, data) {
+                return fetch(url, { method: 'POST', body: new URLSearchParams(data) }).then(function (r) {
+                    if (!r.ok) throw new Error(r.status);
+                    return r.text();
+                });
+            };
+            list.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-pay]');
+                if (!btn) return;
+                var error = document.getElementById('orderError'), ids = [];
+                btn.closest('.gu-order').querySelectorAll('.gu-items li').forEach(function (row) {
+                    if (ids.indexOf(row.dataset.product) < 0) ids.push(row.dataset.product);
+                });
+                btn.disabled = true;
+                btn.textContent = 'Please wait…';
+                fetch('/ganma/cart').then(function (r) {
+                    if (!r.ok) throw new Error(r.status);
+                    return r.text();
+                }).then(function (html) {
+                    var cart = {};
+                    new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.gc-row').forEach(function (r) { cart[r.dataset.id] = r.dataset.quantity; });
+                    return ids.reduce(function (before, id) {
+                        return before.then(function () {
+                            /* the server pays the newest unpaid order of a product, which is the first one here */
+                            var quantity = list.querySelector('li[data-product="' + CSS.escape(id) + '"]').dataset.quantity;
+                            if (!(id in cart)) return post('/ganma/cart/add', { productId: id, quantity: quantity });
+                            if (cart[id] !== quantity) return post('/ganma/cart/update', { productId: id, quantity: quantity }).then(function (t) { if (t !== 'SUCCESS') throw new Error(t); });
+                        });
+                    }, Promise.resolve());
+                }).then(function () {
+                    location.href = '/ganma/checkout?' + ids.map(function (id) { return 'productIds=' + encodeURIComponent(id); }).join('&');
+                }).catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = 'Pay now';
+                    error.firstElementChild.textContent = 'Something went wrong. Please try again.';
+                    error.hidden = false;
+                });
+            });
+            window.addEventListener('pageshow', function () {
+                list.querySelectorAll('[data-pay]').forEach(function (b) { b.disabled = false; b.textContent = 'Pay now'; });
+            });
+        })();
+    </script>
+</section>
+
+</body>
+</html>
