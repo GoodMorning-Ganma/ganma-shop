@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Cart page (cart.html). Frame, back button and quantity box come from
+   product.css. One panel: products in rows, total + Checkout always in view
+   in a bar at the bottom; only the list of products scrolls.
+   ========================================================================== */
+.gc-page { --gc-pad: clamp(22px, 2.6vw, 52px); --gc-grid: 32px 120px minmax(0, 1fr) 170px minmax(150px, auto) 132px; --gc-gap: clamp(14px, 1.6vw, 30px); }
+
+.gc-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 34px; overflow: hidden; background: rgba(255, 255, 255, 0.78); border: 1px solid #FFFFFF; box-shadow: 0 30px 70px rgba(75, 60, 150, 0.16); }
+.gc-head { flex: none; display: flex; align-items: baseline; gap: 16px; padding: 26px var(--gc-pad) 6px; }
+.gc-head h1 { margin: 0; font-size: 36px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.gc-head p { margin: 0; font-size: 19px; font-weight: 500; color: var(--g-text-muted); }
+
+/* ---------- Tick boxes ---------- */
+.gc-tick { flex: none; width: 32px; height: 32px; margin: 0; border-radius: 10px; border: 2px solid var(--g-input-border); background: #FFFFFF center / 22px no-repeat; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.gc-tick:hover { border-color: var(--g-focus); }
+.gc-tick:checked { border-color: transparent; background-origin: border-box; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"), var(--g-brand-gradient); background-size: 22px, auto; }
+.gc-tick:indeterminate { border-color: var(--g-focus); background-image: linear-gradient(var(--g-focus), var(--g-focus)); background-size: 16px 4px; }
+.gc-tools { display: flex; align-items: center; gap: 22px; }
+.gc-tools-top { display: none; }
+.gc-all { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+
+/* ---------- Products ---------- */
+.gc-cols { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 170px 150px 132px; gap: var(--gc-gap); margin: 0 var(--gc-pad); padding: 4px 0 10px; border-bottom: 1px solid #DDDCF0; font-size: 16px; font-weight: 600; color: var(--g-text-muted); }
+.gc-cols span:nth-child(3) { text-align: right; }
+.gc-list { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0 var(--gc-pad); list-style: none; overflow-y: auto; scrollbar-color: #A9ABDC transparent; }
+.gc-row { display: grid; grid-template-columns: var(--gc-grid); align-items: center; gap: var(--gc-gap); padding: 16px 0; cursor: pointer; -webkit-tap-highlight-color: rgba(91, 95, 214, 0.12); transition: opacity .15s; }
+.gc-row .gp-qty { cursor: default; }
+@media (hover: hover) { .gc-row:hover { background: linear-gradient(90deg, transparent, rgba(91, 95, 214, 0.08) 6%, rgba(91, 95, 214, 0.08) 94%, transparent); } .gc-row:hover .gc-tick:not(:checked) { border-color: var(--g-focus); } }
+.gc-row + .gc-row { border-top: 1px solid #DDDCF0; }
+.gc-row.is-off .gc-pic, .gc-row.is-off .gc-sub { opacity: .5; }
+.gc-row.is-busy { opacity: .45; pointer-events: none; }
+.gc-pick { display: grid; place-items: center; margin: -10px; padding: 10px; cursor: pointer; }
+.gc-pic { display: block; }
+.gc-pic img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 18px; }
+.gc-name h2 { margin: 0; font-size: 23px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.gc-name h2 a { color: var(--g-text); text-decoration: none; }
+.gc-name h2 a:hover { color: var(--g-link); text-decoration: underline; text-underline-offset: 4px; }
+.gc-name p { margin: 4px 0 0; color: var(--g-text-muted); }
+.gc-row .gp-qty { height: 58px; }
+.gc-row .gp-qty button { width: 46px; height: 46px; }
+.gc-row .gp-qty input { width: 64px; font-size: 20px; }
+.gc-sub { font-size: 23px; text-align: right; white-space: nowrap; }
+.gc-remove { justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 12px; border: 0; border-radius: 15px; background: none; color: var(--g-error); font: inherit; font-size: 17px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.gc-remove svg { width: 24px; height: 24px; flex: none; }
+.gc-remove i { font-style: normal; }
+.gc-remove:hover { background: #FBE9E7; box-shadow: inset 0 0 0 2px #DE9088; }
+.gc-remove-many { padding: 0 18px; background: #FFFFFF; }
+.gc-remove:disabled { color: #6D728A; background: rgba(255, 255, 255, 0.5); box-shadow: none; cursor: not-allowed; }
+
+/* ---------- Total + Checkout ---------- */
+.gc-dock { flex: none; display: flex; align-items: center; gap: clamp(16px, 2vw, 36px); padding: 18px var(--gc-pad); background: linear-gradient(90deg, #E6EBFD, #ECE4FB); }
+.gc-total { margin-left: auto; display: grid; grid-template-columns: auto auto; column-gap: 18px; align-items: baseline; justify-items: end; line-height: 1.25; }
+.gc-total span, .gc-total small { font-size: 17px; color: var(--g-text-soft); white-space: nowrap; }
+.gc-total b { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+.gc-go { flex: none; min-width: 220px; height: 66px; min-height: 66px; padding: 0 34px; border-radius: 18px; }
+.gc-go svg { width: 24px; height: 24px; }
+.gc-go:disabled { background: #C9CBDD; color: #4A5068; box-shadow: none; filter: none; cursor: not-allowed; }
+
+/* ---------- Empty cart ---------- */
+.gc-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px 24px 70px; text-align: center; }
+.gc-empty[hidden] { display: none; }
+.gc-empty > span { display: grid; place-items: center; width: 112px; height: 112px; margin-bottom: 10px; border-radius: 50%; background: var(--g-tint); color: var(--g-link); }
+.gc-empty svg { width: 52px; height: 52px; }
+.gc-empty h2 { margin: 0; font-size: 30px; line-height: 1.25; }
+.gc-empty p { margin: 0 0 14px; font-size: 19px; color: var(--g-text-soft); }
+.gc-empty .g-btn { padding: 0 38px; }
+.gc-panel.is-empty :is(#cartCount, .gc-tools, .gc-cols, .gc-list, .gc-dock) { display: none; }
+
+/* ---------- Message at the bottom, with Undo after removing ---------- */
+.gc-note { position: fixed; left: 50%; bottom: 146px; z-index: 40; display: flex; align-items: center; gap: 14px; min-height: 58px; max-width: calc(100vw - 32px); padding: 6px 8px 6px 24px; border-radius: 29px; background: #FFFFFF; border: 1px solid #D5D6F0; color: var(--g-text); font-size: 17px; font-weight: 600; line-height: 1.3; box-shadow: 0 14px 40px rgba(50, 45, 120, 0.26); opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity .2s, transform .2s, visibility .2s; }
+.gc-note.is-shown { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.gc-note > span { padding-right: 16px; }
+.gc-note button { height: 46px; padding: 0 22px; border: 0; border-radius: 23px; background: var(--g-brand-gradient); color: #FFFFFF; font: inherit; cursor: pointer; }
+.gc-note button[hidden] { display: none; }
+
+/* ---------- Sizes ---------- */
+/* the panel fills the window and only the list scrolls */
+@media (min-width: 768px) and (min-height: 560px) { .gc-page { height: 100vh; height: 100dvh; min-height: 0; } }
+/* very low windows (a phone on its side): the page scrolls, the bar stays */
+@media (min-width: 768px) and (max-height: 559.98px) {
+  .gc-panel { overflow: clip; }
+  .gc-list { overflow: visible; }
+  .gc-dock { position: sticky; bottom: 0; }
+}
+@media (min-width: 768px) and (max-height: 820px) {
+  .gc-page { --gc-grid: 32px 100px minmax(0, 1fr) 170px minmax(150px, auto) 132px; }
+  .gc-head { padding-top: 18px; }
+  .gc-row { padding: 12px 0; }
+  .gc-dock { padding-top: 14px; padding-bottom: 14px; }
+}
+@media (max-width: 1099.98px) {
+  .gc-page { --gc-grid: 32px 100px minmax(0, 1fr) 158px 132px 48px; }
+  .gc-cols { grid-template-columns: minmax(0, 1fr) 158px 132px 48px; }
+  .gc-row .gp-qty input { width: 52px; }
+  .gc-row .gc-remove { width: 48px; padding: 0; }
+  .gc-row .gc-remove span, .gc-remove i { display: none; }
+  .gc-tools { gap: 12px; }
+  .gc-total { grid-template-columns: auto; }
+  .gc-total b { grid-column: 1; grid-row: auto; font-size: 30px; }
+  .gc-total span, .gc-total small { font-size: 16px; }
+  .gc-go { min-width: 0; padding: 0 28px; }
+}
+
+/* phones: rows become compact cards, bar fixed at the bottom */
+@media (max-width: 767.98px) {
+  .gc-page { padding: 0 0 calc(104px + env(safe-area-inset-bottom)); }
+  .gc-panel { flex: 0 0 auto; margin: 0 12px; border-radius: 26px; }
+  .gc-panel.is-empty, .gc-panel:has(.gc-empty:not([hidden])) { flex: 1; margin-bottom: -88px; }
+  .gc-head { padding: 16px 16px 0; gap: 12px; }
+  .gc-head h1 { font-size: 28px; }
+  .gc-head p { font-size: 17px; }
+  .gc-tools-top { display: flex; justify-content: space-between; padding: 6px 12px 10px; border-bottom: 1px solid #DDDCF0; }
+  .gc-tools-dock, .gc-cols { display: none; }
+  .gc-tools-top .gc-remove { height: 46px; padding: 0 14px; }
+
+  .gc-list { padding: 0 12px; overflow: visible; }
+  .gc-row { position: relative; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 0; }
+  .gc-pic { grid-row: 1 / 3; }
+  .gc-pic img { border-radius: 14px; }
+  .gc-pick { position: absolute; left: 0; top: calc(50% - 44px); z-index: 1; margin: -10px; padding: 14px 20px 20px 14px; }
+  .gc-pick .gc-tick { box-shadow: 0 0 0 2px #FFFFFF; }
+  .gc-name { grid-column: 2; grid-row: 1; align-self: center; }
+  .gc-name h2 { font-size: 18px; }
+  .gc-name p { margin: 0; font-size: 16px; white-space: nowrap; }
+  .gc-row .gc-remove { grid-column: 3; grid-row: 1; width: 46px; height: 46px; background: #FBEDEC; }
+  .gc-row .gp-qty { grid-column: 2; grid-row: 2; justify-self: start; height: 52px; padding: 0 3px; border-radius: 15px; }
+  .gc-row .gp-qty button { width: 40px; height: 42px; border-radius: 11px; }
+  .gc-row .gp-qty input { width: 38px; font-size: 18px; }
+  .gc-sub { grid-column: 3; grid-row: 2; font-size: 18px; }
+
+  .gc-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.97); box-shadow: 0 -10px 28px rgba(30, 40, 60, 0.09); }
+  .gc-total { margin: 0; justify-items: start; line-height: 1.2; }
+  .gc-total b { font-size: 25px; }
+  .gc-total span, .gc-total small { font-size: 15px; }
+  .gc-go { flex: 1; height: 62px; min-height: 62px; padding: 0 8px; }
+  .gc-note { bottom: calc(112px + env(safe-area-inset-bottom)); width: max-content; }
+}
+/* small phones: the subtotal needs the room */
+@media (max-width: 379.98px) {
+  .gc-row { grid-template-columns: 72px minmax(0, 1fr) auto; column-gap: 10px; }
+  .gc-pick { top: calc(50% - 36px); }
+  .gc-row .gp-qty button { width: 38px; }
+  .gc-row .gp-qty input { width: 34px; }
+  .gc-sub { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .gc-note, .gc-row { transition: none; } }

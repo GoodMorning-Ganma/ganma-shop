@@ -25,6 +25,10 @@ import java.util.Objects;
 @RequestMapping("/ganma")
 public class CartController {
 
+    // same fee as CheckoutController
+    private static final double DELIVERY_FEE = 2.00;
+    private static final int MAX_QUANTITY = 999;
+
     @Autowired
     private CartService cartService;
 
@@ -50,6 +54,7 @@ public class CartController {
                         })
                         .toList();
                 model.addAttribute("cartProductDetails", cartProductDetails);
+                model.addAttribute("deliveryFee", DELIVERY_FEE);
                 return "cart";
             } catch (Exception e) {
                 model.addAttribute("error", e.getMessage());
@@ -91,6 +96,30 @@ public class CartController {
         }
 
         return "redirect:/ganma/cart"; // Redirect to the cart page
+    }
+
+    // Sets the quantity of a product already in the cart (addToCart only adds on top)
+    @PostMapping("/cart/update")
+    @ResponseBody
+    public String updateQuantity(@RequestParam String productId, @RequestParam int quantity, HttpSession session) {
+        User user = (User) session.getAttribute("loggedInUser");
+        if (Objects.isNull(user)) {
+            return "NOT_LOGGED_IN";
+        }
+        if (quantity < 1 || quantity > MAX_QUANTITY) {
+            return "INVALID_QUANTITY";
+        }
+        try {
+            Cart cart = cartService.findCartByUserAndProduct(user.getId(), productId);
+            if (Objects.isNull(cart)) {
+                return "NOT_FOUND";
+            }
+            cart.setQuantity(quantity);
+            cartService.updateCart(cart);
+            return "SUCCESS";
+        } catch (Exception e) {
+            return "FAILED";
+        }
     }
 
     @PostMapping("/cart/deleteSelected")

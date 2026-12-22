@@ -237,3 +237,7 @@ html { font-size: 16px; }
 .h-hello .h-ava { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--g-brand-gradient); color: #fff; font-size: 1.125rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .h-hello .h-hname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h-hello b { font-weight: 700; color: #3F47C4; }
+
+/* the page you are on, in the top menu */
+.h-nv[aria-current="page"], .h-nv[aria-current="page"]:hover, .h-nv[aria-current="page"]:focus-visible { background: var(--g-brand-gradient); color: #FFFFFF !important; box-shadow: 0 8px 18px rgba(91, 95, 214, 0.32); }
+.h-nv[aria-current="page"] svg, .h-nv[aria-current="page"]:hover svg, .h-nv[aria-current="page"]:focus-visible svg { stroke: #FFFFFF; }

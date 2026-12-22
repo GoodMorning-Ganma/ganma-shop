@@ -11,6 +11,7 @@
 .gp-back { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px 0 14px; border-radius: 24px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(88, 80, 200, 0.2); color: var(--g-text) !important; font-size: 17px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .gp-back:hover { background: #DDE2FB; color: #3F47C4 !important; box-shadow: inset 0 0 0 2px #7A83E6; }
 .gp-back svg { width: 20px; height: 20px; }
+.gp-back i { font-style: normal; }
 .gp-badge { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--g-brand-gradient); color: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
 .gp-icon-btn { display: none; }
 
@@ -94,9 +95,12 @@
    buy bar fixed at the bottom */
 @media (max-width: 767.98px) {
   .gp-page { gap: 0; padding: 0 0 calc(88px + env(safe-area-inset-bottom)); min-height: 100svh; }
-  .gp-page .h-top { padding: 0 16px; }
-  .gp-page .h-bar { height: 68px; }
-  .gp-back { display: none; }
+  /* logo exactly where the home page has it; the bar is 68px high in all */
+  .gp-page .h-top { padding: 12px clamp(12px, 2vw, 40px) 14px; }
+  .gp-page .h-bar { height: 42px; justify-content: flex-start; }
+  .gp-page .h-bar { gap: 10px; }
+  .gp-back { height: 46px; margin-left: auto; padding: 0 16px 0 10px; gap: 4px; }
+  .gp-back i { display: none; }
   .gp-icon-btn { position: relative; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.88); color: var(--g-text) !important; }
   .gp-icon-btn svg { width: 24px; height: 24px; }
   .gp-icon-btn .gp-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; font-size: 13px; }

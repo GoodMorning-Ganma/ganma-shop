@@ -1,607 +1,282 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopping Cart</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        :root {
-            --gm-brand: #3a5568;
-            --gm-brand-hover: #2d4250;
-            --gm-brand-soft: rgba(58, 85, 104, 0.1);
-            --gm-text: #1e2930;
-            --gm-text-muted: #4a5f6d;
-            --gm-border: rgba(58, 85, 104, 0.14);
-            --gm-surface: #f6f7f5;
-            --gm-card-radius: 0.875rem;
-        }
-
-        body {
-            background-color: var(--gm-surface);
-            color: var(--gm-text);
-            font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-            font-size: 1.0625rem;
-            line-height: 1.55;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .navbar-gm {
-            background: var(--gm-brand);
-            box-shadow: 0 2px 12px rgba(45, 66, 80, 0.18);
-        }
-
-        .navbar-gm .navbar-brand {
-            font-weight: 700;
-            letter-spacing: 0.01em;
-            font-size: 1.35rem;
-        }
-
-        .navbar-gm .nav-link {
-            color: rgba(255, 255, 255, 0.95) !important;
-            font-weight: 500;
-            font-size: 1.05rem;
-            padding: 0.65rem 0.85rem !important;
-            min-height: 2.75rem;
-            border-radius: 0.5rem;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .navbar-gm .nav-link:hover,
-        .navbar-gm .nav-link:focus {
-            color: #fff !important;
-            background-color: rgba(255, 255, 255, 0.14);
-        }
-
-        .navbar-gm .btn-nav-cta {
-            font-weight: 600;
-            font-size: 1.05rem;
-            padding: 0.55rem 1.25rem;
-            min-height: 2.75rem;
-            color: var(--gm-brand) !important;
-            border: none;
-        }
-
-        .navbar-gm .btn-nav-cta:hover {
-            background: #f0f2f1 !important;
-            color: var(--gm-brand-hover) !important;
-        }
-
-        .cart-container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .cart-toolbar {
-            background: #fff;
-            border-radius: var(--gm-card-radius);
-            border: 1px solid var(--gm-border);
-            box-shadow: 0 1px 3px rgba(45, 66, 80, 0.06);
-        }
-
-        .cart-item-inner {
-            gap: 0.75rem;
-        }
-
-        @media (min-width: 768px) {
-            .cart-item-inner {
-                gap: 1rem;
-            }
-        }
-
-        .cart-item-inner .form-check {
-            padding-left: 0;
-            min-height: unset;
-            margin-bottom: 0;
-        }
-
-        .cart-item-inner .form-check-input {
-            margin-left: 0;
-            margin-top: 0;
-            float: none;
-        }
-
-        .cart-item-body {
-            min-width: 0;
-        }
-
-        .cart-toolbar .form-check-label {
-            color: var(--gm-text);
-            font-size: 1.0625rem;
-        }
-
-        .cart-item-card {
-            background: #fff;
-            border-radius: var(--gm-card-radius);
-            border: 1px solid var(--gm-border);
-            transition: box-shadow 0.2s ease, border-color 0.2s ease;
-            overflow: hidden;
-            position: relative;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            .cart-item-card:hover {
-                box-shadow: 0 8px 28px rgba(45, 66, 80, 0.1);
-                border-color: rgba(58, 85, 104, 0.22);
-            }
-        }
-
-        .product-image {
-            width: 100%;
-            max-width: 150px;
-            height: auto;
-            border-radius: calc(var(--gm-card-radius) - 0.125rem);
-            object-fit: cover;
-            background: #eef1ef;
-        }
-
-        .cart-item-title {
-            color: var(--gm-text);
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .gm-cart-price {
-            color: var(--gm-brand-hover);
-            font-weight: 700;
-            font-size: 1.0625rem;
-        }
-
-        .quantity-badge {
-            background: var(--gm-brand);
-            padding: 0.5rem 1rem;
-            border-radius: 0.65rem;
-            font-weight: 600;
-            font-size: 1rem;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .total-card {
-            background: var(--gm-brand);
-            border-radius: var(--gm-card-radius);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .total-card .btn-checkout-cta {
-            background: #fff;
-            color: var(--gm-brand);
-            font-weight: 700;
-            font-size: 1.0625rem;
-            min-height: 3rem;
-            border: none;
-        }
-
-        .total-card .btn-checkout-cta:hover,
-        .total-card .btn-checkout-cta:focus {
-            background: #f0f2f1;
-            color: var(--gm-brand-hover);
-        }
-
-        .empty-cart-card {
-            background: #fff;
-            border-radius: var(--gm-card-radius);
-            border: 1px solid var(--gm-border);
-            box-shadow: 0 1px 3px rgba(45, 66, 80, 0.06);
-        }
-
-        .form-check-input {
-            border-color: var(--gm-border);
-            width: 1.25em;
-            height: 1.25em;
-        }
-
-        .form-check-input:checked {
-            background-color: var(--gm-brand);
-            border-color: var(--gm-brand);
-        }
-
-        .form-check-input:focus {
-            border-color: var(--gm-brand);
-            box-shadow: 0 0 0 0.2rem var(--gm-brand-soft);
-        }
-
-        .btn-gm-primary {
-            background-color: var(--gm-brand);
-            border-color: var(--gm-brand);
-            font-weight: 600;
-            color: #fff;
-        }
-
-        .btn-gm-primary:hover,
-        .btn-gm-primary:focus {
-            background-color: var(--gm-brand-hover);
-            border-color: var(--gm-brand-hover);
-            color: #fff;
-        }
-
-        .btn-delete-selected {
-            font-weight: 600;
-            font-size: 0.98rem;
-            min-height: 2.75rem;
-        }
-
-        footer.footer-gm {
-            background: var(--gm-brand-hover);
-            margin-top: 3rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        footer.footer-gm h5 {
-            font-size: 1.1rem;
-        }
-
-        footer.footer-gm a {
-            color: rgba(255, 255, 255, 0.88);
-            text-decoration: none;
-            font-size: 1rem;
-            transition: color 0.2s ease;
-        }
-
-        footer.footer-gm a:hover {
-            color: #fff;
-            text-decoration: underline;
-            text-underline-offset: 0.2em;
-        }
-
-        footer.footer-gm .text-white-50 {
-            color: rgba(255, 255, 255, 0.82) !important;
-            font-size: 0.98rem !important;
-        }
-
-        @media (max-width: 767.98px) {
-            main .container.cart-container {
-                margin-top: 1.25rem !important;
-                margin-bottom: 2rem !important;
-            }
-
-            .cart-toolbar {
-                padding: 0.625rem 0.75rem !important;
-                margin-bottom: 0.75rem !important;
-            }
-
-            .cart-toolbar .form-check-label {
-                font-size: 0.9375rem;
-            }
-
-            .btn-delete-selected .delete-selected-text {
-                display: none;
-            }
-
-            .btn-delete-selected {
-                min-height: 2.25rem;
-                padding: 0.35rem 0.65rem !important;
-            }
-
-            .btn-delete-selected i {
-                margin-right: 0 !important;
-            }
-
-            .cart-item-card {
-                padding: 0.75rem !important;
-            }
-
-            .cart-item-inner {
-                gap: 0.5rem;
-                align-items: center;
-            }
-
-            .product-image {
-                width: 4.5rem;
-                height: 4.5rem;
-                max-width: none;
-                object-fit: cover;
-                flex-shrink: 0;
-            }
-
-            .cart-item-title {
-                font-size: 0.9375rem;
-                margin-bottom: 0.25rem !important;
-                line-height: 1.35;
-                display: -webkit-box;
-                -webkit-line-clamp: 2;
-                line-clamp: 2;
-                -webkit-box-orient: vertical;
-                overflow: hidden;
-            }
-
-            .cart-item-meta-row {
-                font-size: 0.8125rem;
-            }
-
-            .gm-cart-price {
-                font-size: 0.9375rem;
-            }
-
-            .quantity-badge {
-                padding: 0.25rem 0.5rem;
-                font-size: 0.8125rem;
-                border-radius: 0.5rem;
-            }
-
-            .quantity-badge i {
-                margin-right: 0.25rem !important;
-                font-size: 0.875em;
-            }
-
-            .total-card {
-                padding: 0.875rem 1rem !important;
-                margin-top: 1rem !important;
-            }
-
-            .total-card h4 {
-                font-size: 1rem;
-                margin-bottom: 0.125rem !important;
-            }
-
-            .total-card h2 {
-                font-size: 1.35rem;
-            }
-
-            .total-card small {
-                font-size: 0.75rem;
-            }
-
-            .total-card .btn-checkout-cta {
-                min-height: 2.65rem;
-                font-size: 0.9375rem;
-                margin-top: 0.25rem !important;
-            }
-
-            .total-card .d-flex.flex-column {
-                margin-bottom: 0.75rem !important;
-                gap: 0.5rem !important;
-            }
-
-            .navbar-gm .navbar-brand {
-                font-size: 1.25rem;
-            }
-
-            footer.footer-gm {
-                margin-top: 1.5rem;
-            }
-        }
-    </style>
+    <title>My cart · Ganma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <!-- top bar styles are shared with the home page -->
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
+    <!-- page frame, back button and quantity box are shared with the product page -->
+    <link rel="stylesheet" th:href="@{/css/product.css}" href="/css/product.css">
+    <link rel="stylesheet" th:href="@{/css/cart.css}" href="/css/cart.css">
 </head>
-<body>
+<body class="g-body">
+<div class="g-wallpaper" aria-hidden="true"><span></span><span></span><span></span></div>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-gm sticky-top">
-    <div class="container py-1 py-lg-0">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="/ganma/index">
-            <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10 px-2 py-1">
-                <i class="bi bi-bag-heart-fill text-white"></i>
-            </span>
-            Ganma
-        </a>
-        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
-                aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto mt-3 mt-lg-0 gap-lg-1">
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/ganma/cart">
-                        <i class="bi bi-cart3 fs-5"></i><span>Cart</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2"
-                       th:href="${isLoggedIn ? '/ganma/account' : '/auth/login'}">
-                        <i class="bi bi-person-circle fs-5"></i><span>Account</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/ganma/favourite">
-                        <i class="bi bi-heart fs-5"></i><span>Favourites</span>
-                    </a>
-                </li>
-                <li class="nav-item" th:if="${isAdminUser}">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/admin/index">
-                        <i class="bi bi-speedometer2 fs-5"></i><span>管理后台</span>
-                    </a>
+<div class="gp-page gc-page" th:with="count=${#lists.size(cartProductDetails)}">
+
+    <!-- Top bar -->
+    <header class="h-top">
+        <div class="h-bar g-glass">
+            <a class="h-brand" href="/ganma/index" aria-label="Ganma home"><span class="h-logo">G</span>Ganma</a>
+            <a class="gp-back" href="/ganma/index">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Back<i> to shop</i></span>
+            </a>
+            <nav class="h-nav h-d" aria-label="Main">
+                <a class="h-nv" href="/ganma/favourite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Favourites</span>
+                </a>
+                <a class="h-nv" href="/ganma/cart" aria-current="page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg><span>Cart</span>
+                </a>
+                <a class="h-nv" href="/ganma/account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span>
+                </a>
+                <a class="h-nv" th:if="${isAdminUser}" href="/admin/index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg><span>管理后台</span>
+                </a>
+                <a class="h-nv out" href="/auth/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="gc-panel">
+        <div class="gc-head">
+            <h1>My cart</h1>
+            <p id="cartCount" th:if="${count > 0}" th:text="${count} + (${count} == 1 ? ' product' : ' products')">3 products</p>
+        </div>
+
+        <div class="gc-empty" id="cartEmpty" th:attr="hidden=${count > 0 ? 'hidden' : null}">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg></span>
+            <h2>Your cart is empty</h2>
+            <p>Products you add will show up here.</p>
+            <a class="g-btn g-btn-primary" href="/ganma/index">Continue shopping</a>
+        </div>
+
+        <th:block th:if="${count > 0}">
+            <div class="gc-tools gc-tools-top">
+                <label class="gc-all"><input type="checkbox" class="gc-tick" data-all checked>Select all</label>
+                <button type="button" class="gc-remove gc-remove-many" data-remove-selected><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Remove<i> selected</i></span></button>
+            </div>
+
+            <div class="gc-cols" aria-hidden="true"><span>Product</span><span>Quantity</span><span>Subtotal</span></div>
+
+            <ul class="gc-list" id="cartList">
+                <li class="gc-row" th:each="item : ${cartProductDetails}"
+                    th:attr="data-id=${item.cart.productId},data-price=${item.cart.price},data-quantity=${item.cart.quantity},data-name=${item.product.name}">
+                    <label class="gc-pick"><input type="checkbox" class="gc-tick" data-pick checked th:attr="aria-label='Select ' + ${item.product.name}"></label>
+                    <a class="gc-pic" th:href="@{'/ganma/product/' + ${item.cart.productId}}" tabindex="-1" aria-hidden="true"><img th:src="@{'/images/' + ${item.product.imageName}}" alt=""></a>
+                    <div class="gc-name">
+                        <h2><a th:href="@{'/ganma/product/' + ${item.cart.productId}}" th:text="${item.product.name}">Product</a></h2>
+                        <p th:text="'RM ' + ${#numbers.formatDecimal(item.cart.price, 1, 2)} + ' each'">RM 0.00 each</p>
+                    </div>
+                    <div class="gp-qty">
+                        <button type="button" data-step="-1" th:attr="aria-label='One less ' + ${item.product.name}">−</button>
+                        <input type="number" min="1" max="999" inputmode="numeric" th:value="${item.cart.quantity}" th:attr="aria-label='Quantity of ' + ${item.product.name}">
+                        <button type="button" data-step="1" th:attr="aria-label='One more ' + ${item.product.name}">+</button>
+                    </div>
+                    <strong class="gc-sub" th:text="'RM ' + ${#numbers.formatDecimal(item.cart.price * item.cart.quantity, 1, 2)}">RM 0.00</strong>
+                    <button type="button" class="gc-remove" data-remove th:attr="aria-label='Remove ' + ${item.product.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Remove</span></button>
                 </li>
             </ul>
-            <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0 pb-3 pb-lg-0">
-                <a class="btn btn-light btn-nav-cta rounded-pill"
-                   th:href="${isLoggedIn ? '/auth/logout' : '/auth/login'}">
-                    <i th:class="${isLoggedIn ? 'bi bi-box-arrow-right' : 'bi bi-box-arrow-in-right'}"></i>
-                    <span class="ms-1" th:text="${isLoggedIn ? 'Logout' : 'Login'}">Login</span>
-                </a>
-            </div>
-        </div>
-    </div>
-</nav>
 
-<main>
-    <div class="container my-5 px-3 px-lg-4 cart-container">
-        <!-- 工具条 -->
-        <div class="cart-toolbar p-3 mb-4">
-            <div class="d-flex justify-content-between align-items-center gap-2">
-                <div class="form-check mb-0">
-                    <input class="form-check-input" type="checkbox" id="select-all" aria-label="Select all items">
-                    <label class="form-check-label fw-medium" for="select-all">Select All</label>
+            <div class="gc-dock">
+                <div class="gc-tools gc-tools-dock">
+                <label class="gc-all"><input type="checkbox" class="gc-tick" data-all checked>Select all</label>
+                <button type="button" class="gc-remove gc-remove-many" data-remove-selected><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Remove<i> selected</i></span></button>
+            </div>
+                <div class="gc-total">
+                    <span id="cartItems">Total</span>
+                    <b id="cartTotal">RM 0.00</b>
+                    <small th:text="'+ RM ' + ${#numbers.formatDecimal(deliveryFee, 1, 2)} + ' delivery'">+ RM 2.00 delivery</small>
                 </div>
-                <form id="delete-selected-form" method="post" class="flex-shrink-0" th:action="@{/ganma/cart/deleteSelected}">
-                    <input id="selected-product-ids" type="hidden" name="productIds">
-                    <button type="submit" class="btn btn-outline-danger btn-delete-selected px-3 rounded-pill"
-                            title="Delete selected" aria-label="Delete selected items">
-                        <i class="bi bi-trash me-2"></i><span class="delete-selected-text">Delete Selected</span>
-                    </button>
-                </form>
+                <button type="button" class="g-btn g-btn-primary gc-go" id="checkoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button>
             </div>
-        </div>
+        </th:block>
+    </main>
 
-        <!-- 空购物车状态 -->
-        <div th:if="${#lists.isEmpty(cartProductDetails)}" class="text-center py-5">
-            <div class="empty-cart-card p-5">
-                <i class="bi bi-cart-x display-4 text-muted mb-4"></i>
-                <h4 class="mb-4 fw-semibold">Your Shopping Cart is Empty</h4>
-                <a href="/ganma/index" class="btn btn-gm-primary px-4 py-2 rounded-pill">
-                    <i class="bi bi-arrow-left me-2"></i>Continue Shopping
-                </a>
-            </div>
-        </div>
+    <div class="gc-note" id="cartNote" role="status" aria-live="polite" th:attr="data-start=${error != null ? error : (success != null ? success : '')}"><span></span><button type="button" hidden>Undo</button></div>
+</div>
 
-        <!-- 购物车商品列表 -->
-        <div th:unless="${#lists.isEmpty(cartProductDetails)}">
-            <div class="row g-2 g-md-3">
-                <div th:each="item : ${cartProductDetails}" class="col-12">
-                    <div class="cart-item-card p-3 shadow-sm"
-                         th:attr="data-productId=${item.cart.productId},
-                              data-price=${item.cart.price},
-                              data-quantity=${item.cart.quantity}">
-                        <div class="d-flex align-items-center cart-item-inner">
-                            <div class="form-check flex-shrink-0">
-                                <input type="checkbox" class="form-check-input item-checkbox" aria-label="Select item">
-                            </div>
-                            <img th:src="@{'/images/' + ${item.product.imageName}}"
-                                 class="product-image flex-shrink-0"
-                                 alt="Product Image">
-                            <div class="cart-item-body flex-grow-1 d-flex flex-column justify-content-center">
-                                <h5 class="cart-item-title mb-1 mb-md-2" th:text="${item.product.name}"></h5>
-                                <div class="d-flex align-items-center justify-content-between justify-content-md-start flex-wrap gap-2 cart-item-meta-row">
-                                    <div class="d-flex align-items-center gap-2 flex-wrap mb-0">
-                                        <span class="text-secondary d-none d-md-inline">Price:</span>
-                                        <span class="gm-cart-price" th:text="'RM ' + ${#numbers.formatDecimal(item.cart.price, 1, 2)}"></span>
-                                    </div>
-                                    <span class="quantity-badge text-white ms-md-auto flex-shrink-0">
-                                        <i class="bi bi-box-seam me-2"></i>
-                                        <span th:text="${item.cart.quantity}"></span>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 总计栏 -->
-            <div class="total-card mt-4 p-4 text-white shadow-sm">
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-3">
-                    <div>
-                        <h4 class="mb-1 fw-bold">Total Amount</h4>
-                        <small class="opacity-90">Including RM 0.00 in taxes</small>
-                    </div>
-                    <div class="text-sm-end">
-                        <h2 class="mb-0 fw-bold">RM <span id="total-amount">0.00</span></h2>
-                    </div>
-                </div>
-                <button type="button" class="btn btn-checkout-cta w-100 rounded-pill" id="checkout-btn">
-                    <i class="bi bi-lock-fill me-2"></i>Secure Checkout
-                </button>
-            </div>
-        </div>
-    </div>
-</main>
-
-<footer class="footer-gm py-5 text-light">
-    <div class="container px-3 px-lg-4">
-        <div class="row g-4 text-center text-md-start">
-            <div class="col-md-4">
-                <h5 class="fw-semibold mb-3">About</h5>
-                <p class="text-white-50 mb-0">Curated picks and fair prices — your everyday shop.</p>
-            </div>
-            <div class="col-md-4">
-                <h5 class="fw-semibold mb-3">Help</h5>
-                <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><a href="#">Contact</a></li>
-                    <li class="mb-2"><a href="#">Returns</a></li>
-                    <li><a href="#">FAQs</a></li>
-                </ul>
-            </div>
-            <div class="col-md-4">
-                <h5 class="fw-semibold mb-3">Follow</h5>
-                <div class="d-flex justify-content-center justify-content-md-start gap-3 fs-5">
-                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                    <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
-                </div>
-            </div>
-        </div>
-        <hr class="border-secondary opacity-25 my-4">
-        <p class="text-center text-white-50 mb-0">&copy; 2026 Ganma Shop. All rights reserved.</p>
-    </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<!-- ============= 脚本部分，动态计算总价 + 选择操作 ============= -->
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const selectAllCheckbox = document.getElementById("select-all");
-        const itemCheckboxes = document.querySelectorAll(".item-checkbox");
-        const deleteForm = document.getElementById("delete-selected-form");
-        const selectedProductIdsInput = document.getElementById("selected-product-ids");
-        const checkoutBtn = document.getElementById("checkout-btn");
-        const totalAmountEl = document.getElementById("total-amount");
+    (function () {
+        var list = document.getElementById('cartList');
+        if (!list) return;
+        var MAX = 999;
+        var go = document.getElementById('checkoutBtn');
+        var alls = document.querySelectorAll('[data-all]');
+        var note = document.getElementById('cartNote');
+        var noteTimer;
 
-        if (!selectAllCheckbox || !deleteForm || !selectedProductIdsInput) {
-            return;
+        function rows() { return Array.prototype.slice.call(list.children); }
+        function pick(row) { return row.querySelector('[data-pick]'); }
+        function picked() { return rows().filter(function (r) { return pick(r).checked; }); }
+        function money(n) { return 'RM ' + n.toFixed(2); }
+        function amount(row) { return parseFloat(row.dataset.price) * parseInt(row.dataset.quantity, 10); }
+        function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+        function say(text, undo) {
+            var btn = note.lastElementChild;
+            note.firstElementChild.textContent = text;
+            btn.hidden = !undo;
+            btn.onclick = undo || null;
+            note.classList.add('is-shown');
+            clearTimeout(noteTimer);
+            noteTimer = setTimeout(hush, undo ? 8000 : 3500);
+        }
+        function hush() { note.classList.remove('is-shown'); }
+
+        function refresh() {
+            var all = rows(), on = picked(), items = 0, total = 0;
+            all.forEach(function (row) {
+                var n = parseInt(row.dataset.quantity, 10);
+                row.classList.toggle('is-off', !pick(row).checked);
+                row.querySelector('.gc-sub').textContent = money(amount(row));
+                row.querySelector('[data-step="-1"]').disabled = n <= 1;
+                row.querySelector('[data-step="1"]').disabled = n >= MAX;
+            });
+            on.forEach(function (row) { items += parseInt(row.dataset.quantity, 10); total += amount(row); });
+            alls.forEach(function (box) {
+                box.checked = on.length === all.length;
+                box.indeterminate = on.length > 0 && on.length < all.length;
+            });
+            document.getElementById('cartItems').textContent = 'Total · ' + plural(items, 'item');
+            document.getElementById('cartTotal').textContent = money(total);
+            document.getElementById('cartCount').textContent = plural(all.length, 'product');
+            document.querySelectorAll('[data-remove-selected]').forEach(function (b) { b.disabled = !on.length; });
+            go.disabled = !on.length;
+            var empty = !all.length;
+            document.getElementById('cartEmpty').hidden = !empty;
+            document.querySelector('.gc-panel').classList.toggle('is-empty', empty);
+            alignTitles();
         }
 
-        function updateTotalAmount() {
-            if (!totalAmountEl) return;
-            let total = 0;
-            itemCheckboxes.forEach(checkbox => {
-                if (checkbox.checked) {
-                    const card = checkbox.closest(".cart-item-card");
-                    const price = parseFloat(card.dataset.price) || 0;
-                    const quantity = parseInt(card.dataset.quantity) || 1;
-                    total += price * quantity;
+        /* keep the column titles above their columns when the list shows a scrollbar */
+        function alignTitles() {
+            document.querySelector('.gc-cols').style.paddingRight = (list.offsetWidth - list.clientWidth) + 'px';
+        }
+        window.addEventListener('resize', alignTitles);
+
+        function post(url, data) {
+            return fetch(url, { method: 'POST', body: new URLSearchParams(data), keepalive: true });
+        }
+
+        /* quantity: shown at once, saved one request at a time so the last value always wins */
+        function setQuantity(row, value) {
+            var n = parseInt(value, 10);
+            n = isNaN(n) || n < 1 ? 1 : Math.min(n, MAX);
+            if (!row.saved) row.saved = row.dataset.quantity;
+            row.dataset.quantity = n;
+            row.querySelector('.gp-qty input').value = n;
+            refresh();
+            if (!row.saving && row.saved !== row.dataset.quantity) {
+                row.saving = save(row).finally(function () { row.saving = null; });
+            }
+        }
+        function save(row) {
+            var want = row.dataset.quantity;
+            return post('/ganma/cart/update', { productId: row.dataset.id, quantity: want })
+                .then(function (r) { return r.text(); })
+                .then(function (msg) {
+                    if (msg === 'NOT_LOGGED_IN') { window.location.href = '/auth/login'; return; }
+                    if (msg !== 'SUCCESS') throw new Error(msg);
+                    row.saved = want;
+                    if (row.dataset.quantity !== want) return save(row);
+                })
+                .catch(function () {
+                    row.dataset.quantity = row.saved;
+                    row.querySelector('.gp-qty input').value = row.saved;
+                    refresh();
+                    say('Could not change the quantity. Please try again.');
+                    return 'failed';
+                });
+        }
+
+        function remove(gone) {
+            if (!gone.length) return;
+            var ids = gone.map(function (r) { return r.dataset.id; });
+            var before = rows();
+            gone.forEach(function (r) { r.classList.add('is-busy'); });
+            Promise.all(gone.map(function (r) { return r.saving; }))
+                .then(function () { return post('/ganma/cart/deleteSelected', { productIds: ids.join(',') }); })
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    /* the server answers with the cart page: make sure the products are really gone */
+                    var page = new DOMParser().parseFromString(html, 'text/html');
+                    if (!page.querySelector('.gc-page')) { window.location.href = '/auth/login'; return; }
+                    var left = Array.prototype.map.call(page.querySelectorAll('.gc-row'), function (r) { return r.dataset.id; });
+                    if (ids.some(function (id) { return left.indexOf(id) !== -1; })) throw new Error();
+                    gone.forEach(function (r) { r.classList.remove('is-busy'); r.remove(); });
+                    refresh();
+                    say(gone.length === 1 ? gone[0].dataset.name + ' removed' : gone.length + ' products removed', function () { putBack(gone, before); });
+                })
+                .catch(function () {
+                    gone.forEach(function (r) { r.classList.remove('is-busy'); });
+                    say('Could not remove. Please try again.');
+                });
+        }
+        function putBack(gone, before) {
+            hush();
+            Promise.all(gone.map(function (r) {
+                return post('/ganma/cart/add', { productId: r.dataset.id, quantity: r.dataset.quantity });
+            })).then(function (answers) {
+                if (answers.some(function (a) { return !a.ok; })) throw new Error();
+                var here = rows();
+                before.forEach(function (r) { if (here.indexOf(r) !== -1 || gone.indexOf(r) !== -1) list.appendChild(r); });
+                refresh();
+            }).catch(function () { window.location.reload(); });
+        }
+
+        list.addEventListener('click', function (e) {
+            var btn = e.target.closest('button');
+            var row = e.target.closest('.gc-row');
+            if (!btn) {
+                /* a click on the empty part of a row ticks or unticks it (not when selecting text) */
+                if (row && !e.target.closest('a, label, .gp-qty') && !String(window.getSelection())) {
+                    pick(row).checked = !pick(row).checked;
+                    refresh();
                 }
-            });
-            totalAmountEl.textContent = total.toFixed(2);
-        }
-
-        selectAllCheckbox.addEventListener("change", () => {
-            itemCheckboxes.forEach(checkbox => {
-                checkbox.checked = selectAllCheckbox.checked;
-            });
-            updateTotalAmount();
-        });
-
-        deleteForm.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const selectedProductIds = Array.from(itemCheckboxes)
-                .filter(checkbox => checkbox.checked)
-                .map(checkbox => checkbox.closest(".cart-item-card").dataset.productid);
-
-            if (selectedProductIds.length === 0) {
-                alert("Please select at least one item to delete.");
                 return;
             }
-
-            selectedProductIdsInput.value = selectedProductIds.join(",");
-            deleteForm.submit();
+            if (btn.dataset.step) setQuantity(row, parseInt(row.dataset.quantity, 10) + parseInt(btn.dataset.step, 10));
+            else remove([row]);
         });
-
-        updateTotalAmount();
-
-        itemCheckboxes.forEach(checkbox => {
-            checkbox.addEventListener("change", () => {
-                updateTotalAmount();
-                const allChecked = [...itemCheckboxes].every(cb => cb.checked);
-                selectAllCheckbox.checked = allChecked;
+        list.addEventListener('change', function (e) {
+            if (e.target.type === 'number') setQuantity(e.target.closest('.gc-row'), e.target.value);
+            else refresh();
+        });
+        alls.forEach(function (box) {
+            box.addEventListener('change', function () {
+                rows().forEach(function (r) { pick(r).checked = box.checked; });
+                refresh();
             });
         });
-
-        if (checkoutBtn) {
-            checkoutBtn.addEventListener("click", () => {
-                const selectedProductIds = Array.from(itemCheckboxes)
-                    .filter(cb => cb.checked)
-                    .map(cb => cb.closest(".cart-item-card").dataset.productid);
-
-                if (selectedProductIds.length === 0) {
-                    alert("Please select at least one item to checkout.");
-                    return;
-                }
-
-                window.location.href = "/ganma/checkout?productIds=" + selectedProductIds.join(",");
+        document.querySelectorAll('[data-remove-selected]').forEach(function (b) {
+            b.addEventListener('click', function () { remove(picked()); });
+        });
+        go.addEventListener('click', function () {
+            var on = picked();
+            if (!on.length) return;
+            go.disabled = true;
+            /* wait for quantities still being saved: checkout reads them from the server */
+            Promise.all(on.map(function (r) { return r.saving; })).then(function (results) {
+                if (results.indexOf('failed') !== -1) { go.disabled = false; return; }
+                window.location.href = '/ganma/checkout?productIds=' + on.map(function (r) { return encodeURIComponent(r.dataset.id); }).join(',');
             });
-        }
-    });
+        });
+        /* coming back from checkout: show what the server has now */
+        window.addEventListener('pageshow', function (e) { if (e.persisted) window.location.reload(); });
+
+        /* browsers may restore old form values on reload */
+        rows().forEach(function (r) { pick(r).checked = true; r.querySelector('.gp-qty input').value = r.dataset.quantity; });
+        refresh();
+        if (note.dataset.start) say(note.dataset.start);
+    })();
 </script>
-
 </body>
 </html>
