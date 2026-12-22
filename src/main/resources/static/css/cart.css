@@ -3,7 +3,7 @@
    product.css. One panel: products in rows, total + Checkout always in view
    in a bar at the bottom; only the list of products scrolls.
    ========================================================================== */
-.gc-page { --gc-pad: clamp(22px, 2.6vw, 52px); --gc-grid: 32px 120px minmax(0, 1fr) 170px minmax(150px, auto) 132px; --gc-gap: clamp(14px, 1.6vw, 30px); }
+.gc-page { --gc-pad: clamp(22px, 2.6vw, 52px); --gc-pic: 120px; --gc-grid: 32px var(--gc-pic) minmax(0, 1fr) 170px minmax(150px, auto) 132px; --gc-gap: clamp(14px, 1.6vw, 30px); }
 
 .gc-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 34px; overflow: hidden; background: rgba(255, 255, 255, 0.78); border: 1px solid #FFFFFF; box-shadow: 0 30px 70px rgba(75, 60, 150, 0.16); }
 .gc-head { flex: none; display: flex; align-items: baseline; gap: 16px; padding: 26px var(--gc-pad) 6px; }
@@ -83,14 +83,15 @@
   .gc-dock { position: sticky; bottom: 0; }
 }
 @media (min-width: 768px) and (max-height: 820px) {
-  .gc-page { --gc-grid: 32px 100px minmax(0, 1fr) 170px minmax(150px, auto) 132px; }
+  .gc-page { --gc-pic: 100px; }
   .gc-head { padding-top: 18px; }
   .gc-row { padding: 12px 0; }
   .gc-dock { padding-top: 14px; padding-bottom: 14px; }
 }
 @media (max-width: 1099.98px) {
-  .gc-page { --gc-grid: 32px 100px minmax(0, 1fr) 158px 132px 48px; }
-  .gc-cols { grid-template-columns: minmax(0, 1fr) 158px 132px 48px; }
+  .gc-page { --gc-pic: 100px; --gc-grid: 32px var(--gc-pic) minmax(0, 1fr) 158px 144px 48px; }
+  .gc-cols { grid-template-columns: minmax(0, 1fr) 158px 144px 48px; }
+  .gc-sub { font-size: 20px; }
   .gc-row .gp-qty input { width: 52px; }
   .gc-row .gc-remove { width: 48px; padding: 0; }
   .gc-row .gc-remove span, .gc-remove i { display: none; }
@@ -100,6 +101,30 @@
   .gc-total span, .gc-total small { font-size: 16px; }
   .gc-go { min-width: 0; padding: 0 28px; }
 }
+
+/* low windows: smaller pictures so three products still fit */
+@media (min-width: 768px) and (max-height: 700px) {
+  .gc-page { --gc-pic: 76px; }
+  .gc-head { padding-top: 12px; }
+  .gc-head h1 { font-size: 30px; }
+  .gc-cols { padding: 0 0 6px; }
+  .gc-row { padding: 8px 0; }
+  .gc-pic img { border-radius: 14px; }
+  .gc-dock { padding-top: 10px; padding-bottom: 10px; }
+  .gc-go { height: 60px; min-height: 60px; }
+}
+@media (min-width: 768px) and (max-height: 620px) {
+  .gc-page { --gc-pic: 64px; }
+  .gc-row .gp-qty { height: 52px; }
+  .gc-row .gp-qty button { height: 42px; }
+  .gc-empty { gap: 6px; padding: 14px 24px 18px; }
+  .gc-empty > span { width: 72px; height: 72px; margin-bottom: 2px; }
+  .gc-empty svg { width: 36px; height: 36px; }
+  .gc-empty h2 { font-size: 26px; }
+}
+
+/* 4K screens without system scaling: larger, so it is readable and fills the panel */
+@media (min-width: 3000px) and (min-height: 1500px) { .gc-panel { zoom: 1.45; } }
 
 /* phones: rows become compact cards, bar fixed at the bottom */
 @media (max-width: 767.98px) {

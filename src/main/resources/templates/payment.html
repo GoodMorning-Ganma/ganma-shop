@@ -3,402 +3,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment — Ganma</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        :root {
-            --gm-brand: #3a5568;
-            --gm-brand-hover: #2d4250;
-            --gm-brand-soft: rgba(58, 85, 104, 0.1);
-            --gm-text: #1e2930;
-            --gm-text-muted: #4a5f6d;
-            --gm-border: rgba(58, 85, 104, 0.14);
-            --gm-surface: #f6f7f5;
-            --gm-card-radius: 0.875rem;
-        }
-
-        html, body {
-            overflow-x: hidden;
-            max-width: 100vw;
-        }
-
-        body {
-            background-color: var(--gm-surface);
-            color: var(--gm-text);
-            font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-            font-size: 1.0625rem;
-            line-height: 1.55;
-            -webkit-font-smoothing: antialiased;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        main {
-            flex: 1;
-        }
-
-        .navbar-gm {
-            background: var(--gm-brand);
-            box-shadow: 0 2px 12px rgba(45, 66, 80, 0.18);
-        }
-
-        .navbar-gm .navbar-brand {
-            font-weight: 700;
-            letter-spacing: 0.01em;
-            font-size: 1.35rem;
-        }
-
-        .navbar-gm .nav-link {
-            color: rgba(255, 255, 255, 0.95) !important;
-            font-weight: 500;
-            font-size: 1.05rem;
-            padding: 0.65rem 0.85rem !important;
-            min-height: 2.75rem;
-            border-radius: 0.5rem;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .navbar-gm .nav-link:hover,
-        .navbar-gm .nav-link:focus {
-            color: #fff !important;
-            background-color: rgba(255, 255, 255, 0.14);
-        }
-
-        .navbar-gm .btn-nav-cta {
-            font-weight: 600;
-            font-size: 1.05rem;
-            padding: 0.55rem 1.25rem;
-            min-height: 2.75rem;
-            color: var(--gm-brand) !important;
-            border: none;
-        }
-
-        .navbar-gm .btn-nav-cta:hover {
-            background: #f0f2f1 !important;
-            color: var(--gm-brand-hover) !important;
-        }
-
-        .text-gm-brand {
-            color: var(--gm-brand) !important;
-        }
-
-        .payment-page {
-            max-width: 640px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .section-card {
-            border-radius: var(--gm-card-radius);
-            background: #fff;
-            border: 1px solid var(--gm-border);
-            box-shadow: 0 1px 3px rgba(45, 66, 80, 0.06);
-        }
-
-        .section-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--gm-text);
-            letter-spacing: 0.01em;
-        }
-
-        .product-img {
-            width: 88px;
-            height: 88px;
-            border-radius: calc(var(--gm-card-radius) - 0.125rem);
-            object-fit: cover;
-            background: #eef1ef;
-            flex-shrink: 0;
-        }
-
-        .order-qty-pill {
-            font-size: 0.8125rem;
-            font-weight: 600;
-            color: var(--gm-brand-hover);
-            background: var(--gm-brand-soft);
-            border: 1px solid var(--gm-border);
-            padding: 0.3rem 0.7rem;
-            border-radius: 50rem;
-            flex-shrink: 0;
-            align-self: flex-start;
-        }
-
-        .info-muted {
-            font-size: 0.9375rem;
-            color: var(--gm-text-muted);
-        }
-
-        .line-total {
-            border-top: 1px dashed var(--gm-border);
-        }
-
-        .gm-price {
-            color: var(--gm-brand-hover);
-            font-weight: 700;
-        }
-
-        .gm-price-lg {
-            font-size: 1.35rem;
-            letter-spacing: 0.02em;
-        }
-
-        .btn-gm-primary {
-            background-color: var(--gm-brand);
-            border-color: var(--gm-brand);
-            font-weight: 700;
-            font-size: 1.0625rem;
-            color: #fff;
-            min-height: 3.25rem;
-            border-radius: 50rem;
-        }
-
-        .btn-gm-primary:hover,
-        .btn-gm-primary:focus {
-            background-color: var(--gm-brand-hover);
-            border-color: var(--gm-brand-hover);
-            color: #fff;
-        }
-
-        .trust-strip {
-            font-size: 0.9rem;
-            color: var(--gm-text-muted);
-        }
-
-        .delivery-line {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.65rem;
-        }
-
-        footer.footer-gm {
-            background: var(--gm-brand-hover);
-            margin-top: 2.5rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        footer.footer-gm a {
-            color: rgba(255, 255, 255, 0.88);
-            text-decoration: none;
-            font-size: 1rem;
-            transition: color 0.2s ease;
-        }
-
-        footer.footer-gm a:hover {
-            color: #fff;
-            text-decoration: underline;
-            text-underline-offset: 0.2em;
-        }
-
-        footer.footer-gm .text-white-50 {
-            color: rgba(255, 255, 255, 0.82) !important;
-            font-size: 0.98rem !important;
-        }
-
-        .payment-order-block.is-separated {
-            padding-bottom: 1.5rem;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid var(--gm-border);
-        }
-
-        .payment-method-display {
-            border-radius: 0.75rem;
-            background: var(--gm-brand-soft);
-            border: 1px solid var(--gm-border);
-            padding: 1rem 1.25rem;
-        }
-
-        .payment-method-display .method-name {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--gm-brand-hover);
-            margin: 0;
-        }
-
-        @media (max-width: 575.98px) {
-            .product-img {
-                width: 72px;
-                height: 72px;
-            }
-
-            .navbar-gm .navbar-brand {
-                font-size: 1.25rem;
-            }
-        }
-    </style>
+    <title>Payment · Ganma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <!-- top bar styles are shared with the home page -->
+    <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
+    <!-- page frame and back button are shared with the product page -->
+    <link rel="stylesheet" th:href="@{/css/product.css}" href="/css/product.css">
+    <!-- panel, order list and bottom bar are shared with the checkout page -->
+    <link rel="stylesheet" th:href="@{/css/checkout.css}" href="/css/checkout.css">
+    <link rel="stylesheet" th:href="@{/css/payment.css}" href="/css/payment.css">
 </head>
-<body>
+<body class="g-body">
+<div class="g-wallpaper" aria-hidden="true"><span></span><span></span><span></span></div>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-gm sticky-top">
-    <div class="container py-1 py-lg-0">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="/ganma/index">
-            <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10 px-2 py-1">
-                <i class="bi bi-bag-heart-fill text-white"></i>
-            </span>
-            Ganma
-        </a>
-        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
-                aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto mt-3 mt-lg-0 gap-lg-1">
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/ganma/cart">
-                        <i class="bi bi-cart3 fs-5"></i><span>Cart</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2"
-                       th:href="${isLoggedIn ? '/ganma/account' : '/auth/login'}">
-                        <i class="bi bi-person-circle fs-5"></i><span>Account</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/ganma/favourite">
-                        <i class="bi bi-heart fs-5"></i><span>Favourites</span>
-                    </a>
-                </li>
-                <li class="nav-item" th:if="${isAdminUser}">
-                    <a class="nav-link d-flex align-items-center gap-2" href="/admin/index">
-                        <i class="bi bi-speedometer2 fs-5"></i><span>管理后台</span>
-                    </a>
-                </li>
-            </ul>
-            <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0 pb-3 pb-lg-0">
-                <a class="btn btn-light btn-nav-cta rounded-pill"
-                   th:href="${isLoggedIn ? '/auth/logout' : '/auth/login'}">
-                    <i th:class="${isLoggedIn ? 'bi bi-box-arrow-right' : 'bi bi-box-arrow-in-right'}"></i>
-                    <span class="ms-1" th:text="${isLoggedIn ? 'Logout' : 'Login'}">Logout</span>
+<div class="gp-page gk-page gy-page">
+
+    <!-- Top bar -->
+    <header class="h-top">
+        <div class="h-bar g-glass">
+            <a class="h-brand" href="/ganma/index" aria-label="Ganma home"><span class="h-logo">G</span>Ganma</a>
+            <a class="gp-back" href="/ganma/index">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Back<i> to shop</i></span>
+            </a>
+            <nav class="h-nav h-d" aria-label="Main">
+                <a class="h-nv" href="/ganma/favourite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-7.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Favourites</span>
                 </a>
-            </div>
+                <a class="h-nv" href="/ganma/cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg><span>Cart</span>
+                </a>
+                <a class="h-nv" href="/ganma/account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span>
+                </a>
+                <a class="h-nv" th:if="${isAdminUser}" href="/admin/index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/></svg><span>管理后台</span>
+                </a>
+                <a class="h-nv out" href="/auth/logout">Logout</a>
+            </nav>
         </div>
-    </div>
-</nav>
+    </header>
 
-<main>
-    <div class="container px-3 px-lg-4 py-4 py-lg-5 payment-page">
-        <div class="text-center mb-4">
-            <p class="text-uppercase small fw-semibold text-gm-brand mb-1" style="letter-spacing: 0.08em;">Checkout</p>
-            <h1 class="h3 fw-bold mb-2" style="color: var(--gm-text);">Payment confirmation</h1>
-            <p class="info-muted mb-0">Payment was made at checkout. Review your order and complete it below.</p>
-        </div>
+    <form class="gk-panel" id="payForm" method="post" th:action="@{/ganma/order/payment/success}">
+        <input type="hidden" name="orderIds" th:each="dto : ${orders}" th:value="${dto.order.id}">
 
-        <div class="section-card p-4 mb-3">
-            <h2 class="section-title mb-4 d-flex align-items-center gap-2">
-                <i class="bi bi-receipt-cutoff text-gm-brand"></i>
-                Order summary
-            </h2>
-
-            <div th:each="dto, iterStat : ${orders}"
-                 class="payment-order-block"
-                 th:classappend="${!iterStat.last} ? ' is-separated' : ''">
-                <div class="d-flex gap-3 mb-3 align-items-start">
-                    <img th:src="@{'/images/' + ${dto.product.imageName.split(',')[0]}}"
-                         class="product-img"
-                         th:alt="${dto.product.name}">
-                    <div class="min-w-0 flex-grow-1 d-flex justify-content-between align-items-start gap-2">
-                        <div class="min-w-0">
-                            <span class="text-muted small d-block mb-1">Product</span>
-                            <p class="fw-semibold mb-0 text-break" th:text="${dto.product.name}">Product</p>
+        <!-- Amount, payment and address -->
+        <div class="gk-pay">
+            <div class="gk-fields gy-fields">
+                <h1 class="gy-title">One last step</h1>
+                <p class="gy-sub">Check the details, then complete your order.</p>
+                <p class="gy-amount"><span>Amount to pay</span><b><small>RM</small> <span th:text="${#numbers.formatDecimal(total, 1, 2)}">0.00</span></b></p>
+                <div class="gy-rows">
+                    <div class="gy-row" th:with="pm=${#strings.toLowerCase(paymentMethodLabel)}">
+                        <i class="gk-icon" th:switch="true">
+                            <svg th:case="${#strings.contains(pm, 'touch')}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/></svg>
+                            <svg th:case="${#strings.contains(pm, 'bank') or #strings.contains(pm, 'cimb')}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10 12 4l8 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg>
+                            <svg th:case="*" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
+                        </i>
+                        <div><span>Paying with</span><b th:text="${paymentMethodLabel}">Touch 'n Go eWallet</b></div>
+                    </div>
+                    <div class="gy-row">
+                        <i class="gk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg></i>
+                        <div>
+                            <span>Delivering to</span>
+                            <b th:text="${deliveryRecipient} + (${#strings.isEmpty(deliveryPhone)} ? '' : ' · ' + ${deliveryPhone})">Name</b>
+                            <p th:text="${deliveryAddress}">Address</p>
                         </div>
-                        <span class="order-qty-pill">× <span th:text="${dto.order.quantity}">1</span></span>
                     </div>
                 </div>
-
-                <div class="d-flex justify-content-between info-muted mb-0">
-                    <span>Product total</span>
-                    <strong class="text-dark fw-semibold"
-                            th:text="'RM ' + ${#numbers.formatDecimal(dto.order.price * dto.order.quantity, 1, 2)}">RM 0.00</strong>
-                </div>
             </div>
-
-            <div class="d-flex justify-content-between info-muted mb-2 pt-3 mt-2 line-total">
-                <span>Subtotal</span>
-                <strong class="text-dark fw-semibold"
-                        th:text="'RM ' + ${#numbers.formatDecimal(subtotal, 1, 2)}">RM 0.00</strong>
-            </div>
-            <div class="d-flex justify-content-between info-muted mb-2">
-                <span>Delivery fee</span>
-                <strong class="text-dark fw-semibold"
-                        th:text="'RM ' + ${#numbers.formatDecimal(deliveryFee, 1, 2)}">RM 0.00</strong>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 mt-1">
-                <span class="fw-bold fs-5">Grand total</span>
-                <span class="gm-price gm-price-lg" th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 2)}">RM 0.00</span>
+            <div class="gk-dock gy-dock">
+                <p class="gy-demo">Demo: no money is taken yet.</p>
+                <button type="submit" class="g-btn g-btn-primary gk-go" id="payBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>
+                    <span>Complete order</span>
+                </button>
             </div>
         </div>
 
-        <div class="section-card p-4 mb-4">
-            <h2 class="section-title mb-3 d-flex align-items-center gap-2">
-                <i class="bi bi-geo-alt text-gm-brand"></i>
-                Delivery
-            </h2>
-            <div class="delivery-line mb-2">
-                <i class="bi bi-person-fill text-gm-brand mt-1"></i>
-                <div>
-                    <span class="text-muted small d-block">Recipient</span>
-                    <span class="fw-semibold" th:text="${deliveryRecipient}">Name</span>
-                </div>
+        <!-- Order -->
+        <section class="gk-order" id="order">
+            <div class="gk-order-head">
+                <h2><span class="gk-only-d">Your order</span><span class="gk-only-m" th:text="${#lists.size(orders)} + (${#lists.size(orders) == 1} ? ' product' : ' products')">1 product</span></h2>
+                <button type="button" class="gk-all" id="orderAll" aria-expanded="false" aria-controls="orderList"><span>See all</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
-            <div class="delivery-line mb-2">
-                <i class="bi bi-telephone text-gm-brand mt-1"></i>
-                <div>
-                    <span class="text-muted small d-block">Phone</span>
-                    <span class="info-muted mb-0" th:text="${deliveryPhone}">—</span>
-                </div>
-            </div>
-            <div class="delivery-line mb-0">
-                <i class="bi bi-house text-gm-brand mt-1"></i>
-                <div>
-                    <span class="text-muted small d-block">Address</span>
-                    <span class="info-muted mb-0" th:text="${deliveryAddress}">—</span>
-                </div>
-            </div>
-        </div>
+            <ul class="gk-items" id="orderList">
+                <li th:each="dto : ${orders}">
+                    <img th:src="@{'/images/' + ${dto.product.imageName.split(',')[0]}}" th:alt="${dto.product.name}" alt="">
+                    <div><h3 th:text="${dto.product.name}">Product</h3><p th:text="'RM ' + ${#numbers.formatDecimal(dto.order.price, 1, 2)} + ' × ' + ${dto.order.quantity}">RM 0.00 × 1</p></div>
+                    <b th:text="'RM ' + ${#numbers.formatDecimal(dto.order.price * dto.order.quantity, 1, 2)}">RM 0.00</b>
+                </li>
+            </ul>
+            <dl class="gk-sums">
+                <div><dt>Products</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(subtotal, 1, 2)}">RM 0.00</dd></div>
+                <div><dt>Delivery</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(deliveryFee, 1, 2)}">RM 0.00</dd></div>
+                <div class="gk-total"><dt>Total</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 2)}">RM 0.00</dd></div>
+            </dl>
+        </section>
+    </form>
+</div>
 
-        <div class="section-card p-4 mb-4">
-            <h2 class="section-title mb-2 d-flex align-items-center gap-2">
-                <i class="bi bi-credit-card-2-front text-gm-brand"></i>
-                Payment method
-            </h2>
-            <p class="info-muted small mb-3">This is the option you chose on the checkout page when you placed the order.</p>
-            <div class="payment-method-display d-flex align-items-center gap-3">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white border"
-                      style="width: 3rem; height: 3rem; border-color: var(--gm-border) !important;">
-                    <i class="bi bi-wallet2 text-gm-brand fs-4"></i>
-                </span>
-                <p class="method-name flex-grow-1 mb-0" th:text="${paymentMethodLabel}">Touch 'n Go eWallet</p>
-            </div>
-        </div>
+<script>
+    (function () {
+        var $ = function (id) { return document.getElementById(id); };
 
-        <p class="trust-strip text-center mb-3">
-            <i class="bi bi-shield-lock me-1 text-gm-brand"></i>
-            Demo — tap below to mark your order as paid and return to your orders.
-        </p>
+        $('orderAll').addEventListener('click', function () {
+            var on = $('order').classList.toggle('is-open');
+            this.setAttribute('aria-expanded', on ? 'true' : 'false');
+            this.firstElementChild.textContent = on ? 'See less' : 'See all';
+        });
 
-        <form id="payment-confirm-form" method="post" th:action="@{/ganma/order/payment/success}">
-            <input type="hidden" name="orderIds" th:each="dto : ${orders}" th:value="${dto.order.id}">
-            <button type="submit" class="btn btn-gm-primary w-100 shadow-sm">
-                <i class="bi bi-check2-circle me-2"></i>Complete order
-            </button>
-        </form>
-    </div>
-</main>
-
-<footer class="footer-gm py-4 text-light">
-    <div class="container px-3 px-lg-4 text-center">
-        <div class="d-flex flex-wrap justify-content-center gap-3 mb-2">
-            <a href="/ganma/index">Shop</a>
-            <a href="/ganma/account">Account</a>
-            <a href="#">Help</a>
-        </div>
-        <p class="text-white-50 mb-0 small">&copy; 2026 Ganma Shop. All rights reserved.</p>
-    </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        /* one tap is enough: a second one must not send the order again */
+        var btn = $('payBtn'), label = btn.querySelector('span');
+        $('payForm').addEventListener('submit', function () {
+            btn.disabled = true;
+            label.textContent = 'Please wait…';
+        });
+        window.addEventListener('pageshow', function () {
+            btn.disabled = false;
+            label.textContent = 'Complete order';
+        });
+    })();
+</script>
 </body>
 </html>
